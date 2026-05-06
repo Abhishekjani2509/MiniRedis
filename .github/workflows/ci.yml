@@ -1,0 +1,15 @@
+name: Linux CI
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [debug, release]
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build --target dev -t miniredis-dev .
+      - run: docker run --rm -v "$PWD:/workspace" miniredis-dev sh -c 'cmake --preset ${{ matrix.preset }} && cmake --build --preset ${{ matrix.preset }} && ctest --preset ${{ matrix.preset }}'
