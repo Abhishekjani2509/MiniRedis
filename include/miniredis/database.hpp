@@ -13,6 +13,11 @@ struct Entry {
 };
 class Database {
 public:
+    void set(std::string key, std::string value);
+    std::optional<std::string> get(std::string_view key);
+    int64_t del(std::span<const std::string> keys);
+    int64_t exists(std::span<const std::string> keys);
+    void clear() { store_.clear(); }
     std::size_t size() const noexcept { return store_.size(); }
 private:
     std::unordered_map<std::string, Entry> store_;
