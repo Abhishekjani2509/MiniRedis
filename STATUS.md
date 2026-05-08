@@ -6,3 +6,4 @@ Validation: GCC 13.3/Linux ARM64 Debug configure/build and GoogleTest smoke test
 M1 complete: Docker dev/runtime stages and Linux CI matrix added. Local Linux Debug build/test passed; hosted CI pending push.
 
 M2: owning string Entry and hash-table database introduced.
+M2 complete: SET/GET/DEL/EXISTS, binary keys/values, duplicate semantics and overwrites. Linux Debug storage tests passed.
