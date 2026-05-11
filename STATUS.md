@@ -9,3 +9,5 @@ M2: owning string Entry and hash-table database introduced.
 M2 complete: SET/GET/DEL/EXISTS, binary keys/values, duplicate semantics and overwrites. Linux Debug storage tests passed.
 
 M3 complete: nonblocking IPv4 listener, move-only RAII sockets and capped offset buffers. Socket flags, closure, invalid address and buffer bounds tested in Linux.
+
+M4 complete: bounded RESP2 array/bulk parser and all reply types. Every prefix of a binary frame, invalid lengths, exact bytes and seeded malformed corpus tested.
