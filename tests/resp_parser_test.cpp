@@ -33,6 +33,6 @@ TEST(Resp, DeterministicMalformedCorpus) {
     for (int i=0;i<2000;++i) {
         std::string data(rng()%300, '\0'); for (auto& b:data) b=static_cast<char>(rng()%256);
         auto result=p.parse(data);
-        if(auto* c=std::get_if<Complete>(&result)) EXPECT_LE(c->bytes_consumed,data.size());
+        if(auto* c=std::get_if<Complete>(&result)) { EXPECT_LE(c->bytes_consumed,data.size()); }
     }
 }
