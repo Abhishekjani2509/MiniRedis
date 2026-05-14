@@ -25,6 +25,13 @@ Reply CommandDispatcher::execute(std::span<const std::string> args) {
         if (args.size()<2) return arity();
         return Reply::number(cmd=="del" ? db_.del(args.subspan(1)) : db_.exists(args.subspan(1)));
     }
+    if (cmd == "incr" || cmd == "decr") {
+        if (args.size()!=2) return arity();
+        auto result = db_.incrBy(args[1], cmd=="incr" ? 1 : -1);
+        return result ? Reply::number(*result) : Reply::error(result.error());
+    }
+    if (cmd == "dbsize") { if (args.size()!=1) return arity(); return Reply::number(db_.size()); }
+    if (cmd == "flushdb") { if (args.size()!=1) return arity(); db_.clear(); return Reply::simple("OK"); }
     return Reply::error("ERR unknown command");
 }
 }

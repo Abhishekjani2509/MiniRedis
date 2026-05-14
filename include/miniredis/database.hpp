@@ -1,5 +1,6 @@
 #pragma once
 #include <chrono>
+#include <expected>
 #include <cstdint>
 #include <optional>
 #include <span>
@@ -17,6 +18,7 @@ public:
     std::optional<std::string> get(std::string_view key);
     int64_t del(std::span<const std::string> keys);
     int64_t exists(std::span<const std::string> keys);
+    std::expected<int64_t, std::string> incrBy(std::string_view key, int64_t delta);
     void clear() { store_.clear(); }
     std::size_t size() const noexcept { return store_.size(); }
 private:
