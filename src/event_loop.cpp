@@ -1,0 +1,68 @@
+#include "miniredis/event_loop.hpp"
+#include "miniredis/resp_encoder.hpp"
+#include <sys/epoll.h>
+#include <sys/socket.h>
+#include <cerrno>
+#include <iostream>
+#include <system_error>
+namespace miniredis {
+EventLoop::EventLoop(Config config) : config_(std::move(config)), listener_(listenTcp(config_.bind,config_.port)),
+    epoll_(epoll_create1(EPOLL_CLOEXEC)), dispatcher_(db_), parser_(config_.max_input) {
+    if (epoll_.get()<0) throw std::system_error(errno,std::generic_category(),"epoll_create1");
+    epoll_event ev{}; ev.events=EPOLLIN; ev.data.u64=0;
+    if(epoll_ctl(epoll_.get(),EPOLL_CTL_ADD,listener_.get(),&ev)<0)
+        throw std::system_error(errno,std::generic_category(),"epoll add listener");
+}
+void EventLoop::acceptClients() {
+    for (int i=0;i<64;++i) {
+        Socket fd(accept4(listener_.get(),nullptr,nullptr,SOCK_NONBLOCK|SOCK_CLOEXEC));
+        if(fd.get()<0) { if(errno==EINTR) continue; return; }
+        if(clients_.size()>=config_.max_clients) { ++metrics_.rejected; continue; }
+        const auto id=next_id_++;
+        epoll_event ev{}; ev.events=EPOLLIN|EPOLLRDHUP; ev.data.u64=id;
+        if(epoll_ctl(epoll_.get(),EPOLL_CTL_ADD,fd.get(),&ev)<0) { ++metrics_.rejected; continue; }
+        clients_.emplace(id,std::make_unique<Connection>(std::move(fd),config_.max_input,config_.max_output));
+        ++metrics_.accepted;
+    }
+}
+void EventLoop::closeClient(uint64_t id) {
+    auto it=clients_.find(id); if(it==clients_.end()) return;
+    epoll_ctl(epoll_.get(),EPOLL_CTL_DEL,it->second->socket.get(),nullptr);
+    clients_.erase(it);
+}
+void EventLoop::interest(uint64_t id) {
+    auto it=clients_.find(id); if(it==clients_.end()) return;
+    auto& c=*it->second;
+    if ((c.close_after_flush || c.read_eof) && c.output.size()==0) { closeClient(id); return; }
+    epoll_event ev{}; ev.data.u64=id;
+    if(!c.read_eof && !c.close_after_flush) ev.events|=EPOLLIN|EPOLLRDHUP;
+    if(c.output.size()) ev.events|=EPOLLOUT;
+    if(epoll_ctl(epoll_.get(),EPOLL_CTL_MOD,c.socket.get(),&ev)<0) closeClient(id);
+}
+void EventLoop::readClient(uint64_t) {}
+void EventLoop::writeClient(uint64_t) {}
+void EventLoop::executeClient(uint64_t) {}
+void EventLoop::run(const volatile std::sig_atomic_t& stop) {
+    std::cout << "event=start bind=" << config_.bind << " port=" << config_.port << std::endl;
+    epoll_event events[128];
+    while(!stop) {
+        int count=epoll_wait(epoll_.get(),events,128,20);
+        if(count<0) { if(errno==EINTR) continue; throw std::system_error(errno,std::generic_category(),"epoll_wait"); }
+        for(int i=0;i<count;++i) {
+            auto id=events[i].data.u64;
+            if(id==0) { acceptClients(); continue; }
+            if(events[i].events&EPOLLERR) { closeClient(id); continue; }
+            if(events[i].events&(EPOLLIN|EPOLLRDHUP|EPOLLHUP)) readClient(id);
+            executeClient(id);
+            if(events[i].events&EPOLLOUT) writeClient(id);
+            interest(id);
+        }
+    }
+    listener_=Socket{};
+    clients_.clear();
+    std::cout << "event=stop connections_total=" << metrics_.accepted << " commands_total=" << metrics_.commands
+              << " protocol_errors_total=" << metrics_.errors << " bytes_in_total=" << metrics_.bytes_in
+              << " bytes_out_total=" << metrics_.bytes_out << " rejected_clients_total=" << metrics_.rejected
+              << " output_limit_disconnects_total=" << metrics_.output_limits << std::endl;
+}
+}
