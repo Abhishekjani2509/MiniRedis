@@ -13,3 +13,5 @@ M3 complete: nonblocking IPv4 listener, move-only RAII sockets and capped offset
 M4 complete: bounded RESP2 array/bulk parser and all reply types. Every prefix of a binary frame, invalid lengths, exact bytes and seeded malformed corpus tested.
 
 M5: dispatcher, arity validation and overflow-safe integer operations. Differential test compares core replies to an isolated Redis process; networking integration follows in M6.
+
+M6: epoll multiplexing, generation-safe connection IDs, partial I/O, configurable caps, SIGINT/SIGTERM, 100 simultaneous client integration and half-close tests.
