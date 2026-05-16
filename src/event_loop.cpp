@@ -3,6 +3,7 @@
 #include <sys/epoll.h>
 #include <sys/socket.h>
 #include <cerrno>
+#include <algorithm>
 #include <iostream>
 #include <system_error>
 namespace miniredis {
@@ -39,9 +40,44 @@ void EventLoop::interest(uint64_t id) {
     if(c.output.size()) ev.events|=EPOLLOUT;
     if(epoll_ctl(epoll_.get(),EPOLL_CTL_MOD,c.socket.get(),&ev)<0) closeClient(id);
 }
-void EventLoop::readClient(uint64_t) {}
-void EventLoop::writeClient(uint64_t) {}
-void EventLoop::executeClient(uint64_t) {}
+void EventLoop::readClient(uint64_t id) {
+    auto it=clients_.find(id); if(it==clients_.end()) return;
+    auto& c=*it->second; if(c.read_eof || c.close_after_flush) return;
+    char bytes[16384]; std::size_t budget=65536;
+    while(budget && c.input.remaining()) {
+        auto n=recv(c.socket.get(),bytes,std::min({sizeof(bytes),budget,c.input.remaining()}),0);
+        if(n>0) { c.input.append(std::string_view(bytes,n)); budget-=n; metrics_.bytes_in+=n; }
+        else if(n==0) { c.read_eof=true; break; }
+        else if(errno==EINTR) continue;
+        else if(errno==EAGAIN || errno==EWOULDBLOCK) break;
+        else { closeClient(id); return; }
+    }
+}
+void EventLoop::writeClient(uint64_t id) {
+    auto it=clients_.find(id); if(it==clients_.end()) return;
+    auto& c=*it->second; std::size_t budget=65536;
+    while(c.output.size() && budget) {
+        auto pending=c.output.view();
+        auto n=send(c.socket.get(),pending.data(),std::min(pending.size(),budget),MSG_NOSIGNAL);
+        if(n>0) { c.output.consume(n); budget-=n; metrics_.bytes_out+=n; }
+        else if(n<0 && errno==EINTR) continue;
+        else if(n<0 && (errno==EAGAIN || errno==EWOULDBLOCK)) break;
+        else { closeClient(id); return; }
+    }
+}
+void EventLoop::executeClient(uint64_t id) {
+    auto it=clients_.find(id); if(it==clients_.end()) return;
+    auto& c=*it->second; if(c.close_after_flush) return;
+    auto result=parser_.parse(c.input.view());
+    if(auto* command=std::get_if<Complete>(&result)) {
+        auto encoded=encodeResp2(dispatcher_.execute(command->args),c.output.remaining());
+        c.input.consume(command->bytes_consumed); ++metrics_.commands;
+        if(!encoded || !c.output.append(*encoded)) { ++metrics_.output_limits; closeClient(id); }
+    } else if(std::holds_alternative<ProtocolError>(result) || !c.input.remaining()) {
+        ++metrics_.errors; c.close_after_flush=true;
+        if(!c.output.append("-ERR Protocol error\r\n")) closeClient(id);
+    }
+}
 void EventLoop::run(const volatile std::sig_atomic_t& stop) {
     std::cout << "event=start bind=" << config_.bind << " port=" << config_.port << std::endl;
     epoll_event events[128];
