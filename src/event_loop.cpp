@@ -93,12 +93,13 @@ void EventLoop::run(const volatile std::sig_atomic_t& stop) {
             if(events[i].events&EPOLLOUT) writeClient(id);
             interest(id);
         }
+        db_.expireSome(64);
     }
     listener_=Socket{};
     clients_.clear();
     std::cout << "event=stop connections_total=" << metrics_.accepted << " commands_total=" << metrics_.commands
               << " protocol_errors_total=" << metrics_.errors << " bytes_in_total=" << metrics_.bytes_in
               << " bytes_out_total=" << metrics_.bytes_out << " rejected_clients_total=" << metrics_.rejected
-              << " output_limit_disconnects_total=" << metrics_.output_limits << std::endl;
+              << " expired_keys_total=" << db_.expiredCount() << " output_limit_disconnects_total=" << metrics_.output_limits << std::endl;
 }
 }
