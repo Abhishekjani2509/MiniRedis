@@ -19,3 +19,5 @@ M6: epoll multiplexing, generation-safe connection IDs, partial I/O, configurabl
 M7 complete: monotonic TTL, lazy expiry and bounded indexed cleanup. Fake-clock boundary, 10,000 expiry resets, overwrite/persist, dense cleanup and Redis TTL differential tests added.
 
 M8 complete: 64-command fair scheduling with runnable queue, ordered pipelines, half-close drain, MGET/MSET, capped reply encoding, and 100,000-key storage limit. Atomic MSET validation and overflow disconnect integration tests added.
+
+M9: redis-cli compatibility, sanitizer CI preset and hostile-client integration. Supported handshake: HELLO 2, SELECT 0 and CLIENT SETINFO; COMMAND and RESP3 explicitly rejected.
