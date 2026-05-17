@@ -12,6 +12,7 @@ def run(driver):
                 except OSError: time.sleep(.02)
             else: raise RuntimeError("Redis failed to start")
             commands=[["PING"],["PING",b"a\0b"],["ECHO",b"\r\n"],["GET","absent"],["SET","k","v"],["GET","k"],["EXISTS","k","k","absent"],["DEL","k","k"],["INCR","n"],["DECR","n"],["SET","n","9223372036854775807"],["INCR","n"],["GET","n"],["SET","n","-9223372036854775808"],["DECR","n"],["SET","n","01"],["INCR","n"],["DBSIZE"],["FLUSHDB"],["DBSIZE"],["GET"],["PING","a","b"]]
+            commands += [["TTL","none"],["SET","t","1"],["TTL","t"],["EXPIRE","t",100],["TTL","t"],["INCR","t"],["TTL","t"],["PERSIST","t"],["TTL","t"],["EXPIRE","t",-1],["GET","t"]]
             expected=[client.call(*c) for c in commands]
             result=subprocess.run([driver],input=b"".join(frame(c) for c in commands),capture_output=True,check=True)
             stream=io.BytesIO(result.stdout); actual=[reply(stream) for _ in commands]

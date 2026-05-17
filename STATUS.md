@@ -15,3 +15,5 @@ M4 complete: bounded RESP2 array/bulk parser and all reply types. Every prefix o
 M5: dispatcher, arity validation and overflow-safe integer operations. Differential test compares core replies to an isolated Redis process; networking integration follows in M6.
 
 M6: epoll multiplexing, generation-safe connection IDs, partial I/O, configurable caps, SIGINT/SIGTERM, 100 simultaneous client integration and half-close tests.
+
+M7 complete: monotonic TTL, lazy expiry and bounded indexed cleanup. Fake-clock boundary, 10,000 expiry resets, overwrite/persist, dense cleanup and Redis TTL differential tests added.
