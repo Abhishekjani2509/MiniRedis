@@ -8,7 +8,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        preset: [debug, release]
+        preset: [debug, release, sanitize]
     steps:
       - uses: actions/checkout@v4
       - run: docker build --target dev -t miniredis-dev .
