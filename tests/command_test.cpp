@@ -19,3 +19,13 @@ TEST(Commands, ArityAndOptionsDoNotMutate) {
     args = {"GET"}; EXPECT_EQ(d.execute(args).kind, Reply::Kind::Error);
     args = {"x\r\n"}; EXPECT_EQ(encodeResp2(d.execute(args)), "-ERR unknown command\r\n");
 }
+
+TEST(Commands, KeyLimitRejectsWholeMset) {
+    Database db(std::make_shared<SteadyClock>(),2); CommandDispatcher d(db);
+    db.set("existing","old");
+    std::vector<std::string> args{"MSET","existing","new","a","1","b","2"};
+    EXPECT_EQ(d.execute(args).kind,Reply::Kind::Error); EXPECT_EQ(db.get("existing"),"old");
+    EXPECT_EQ(db.size(),1);
+    args={"MSET","a","1","a","2"}; EXPECT_EQ(d.execute(args).kind,Reply::Kind::Simple);
+    EXPECT_EQ(db.get("a"),"2"); EXPECT_FALSE(db.set("overflow","x"));
+}

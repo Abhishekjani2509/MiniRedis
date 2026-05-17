@@ -75,7 +75,7 @@ void EventLoop::executeClient(uint64_t id) {
     for(int n=0;n<64;++n) {
         auto result=parser_.parse(c.input.view());
         if(auto* command=std::get_if<Complete>(&result)) {
-            auto encoded=encodeResp2(dispatcher_.execute(command->args),c.output.remaining());
+            auto encoded=encodeResp2(dispatcher_.execute(command->args,config_.max_output),c.output.remaining());
             c.input.consume(command->bytes_consumed); ++metrics_.commands;
             if(!encoded || !c.output.append(*encoded)) { ++metrics_.output_limits; closeClient(id); return; }
             if(!c.input.size()) return;

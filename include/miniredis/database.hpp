@@ -17,8 +17,9 @@ struct Entry {
 };
 class Database {
 public:
-    explicit Database(std::shared_ptr<IClock> clock = std::make_shared<SteadyClock>()) : clock_(std::move(clock)) {}
-    void set(std::string key, std::string value);
+    explicit Database(std::shared_ptr<IClock> clock = std::make_shared<SteadyClock>(), std::size_t max_keys = 100000) : clock_(std::move(clock)), max_keys_(max_keys) {}
+    bool canSetPairs(std::span<const std::string> pairs);
+    bool set(std::string key, std::string value);
     std::optional<std::string> get(std::string_view key);
     int64_t del(std::span<const std::string> keys);
     int64_t exists(std::span<const std::string> keys);
@@ -38,6 +39,7 @@ private:
     Store store_;
     ExpiryIndex expiry_;
     std::shared_ptr<IClock> clock_;
+    std::size_t max_keys_;
     uint64_t expired_count_=0;
 };
 }

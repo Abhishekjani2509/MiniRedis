@@ -12,4 +12,15 @@ with Server(sys.argv[1]) as server:
         c.socket.shutdown(socket.SHUT_WR)
         for _ in range(129): assert reply(c.stream)==(b"+",b"PONG")
         assert c.stream.read()==b""
+with Server(sys.argv[1],"--max-output-bytes","1024") as server:
+    with Client(server.port) as c:
+        assert c.call("MSET","a","1","b","2")== (b"+",b"OK")
+        assert c.call("MGET","b","missing","a")==[b"2",None,b"1"]
+        assert c.call("MSET","a","changed","orphan")[0]==b"-"
+        assert c.call("GET","a")==b"1"
+        assert c.call("SET","huge",b"x"*2048)==(b"+",b"OK")
+        c.socket.sendall(frame(["GET","huge"]))
+        try: reply(c.stream); raise AssertionError("output limit not enforced")
+        except (EOFError,ConnectionResetError): pass
+    with Client(server.port) as c: assert c.call("PING")== (b"+",b"PONG")
 print("Pipeline ordering and budget rescheduling passed")

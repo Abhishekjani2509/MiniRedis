@@ -17,3 +17,5 @@ M5: dispatcher, arity validation and overflow-safe integer operations. Different
 M6: epoll multiplexing, generation-safe connection IDs, partial I/O, configurable caps, SIGINT/SIGTERM, 100 simultaneous client integration and half-close tests.
 
 M7 complete: monotonic TTL, lazy expiry and bounded indexed cleanup. Fake-clock boundary, 10,000 expiry resets, overwrite/persist, dense cleanup and Redis TTL differential tests added.
+
+M8 complete: 64-command fair scheduling with runnable queue, ordered pipelines, half-close drain, MGET/MSET, capped reply encoding, and 100,000-key storage limit. Atomic MSET validation and overflow disconnect integration tests added.

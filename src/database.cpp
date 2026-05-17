@@ -1,11 +1,14 @@
 #include "miniredis/database.hpp"
 #include "miniredis/integer.hpp"
 #include <limits>
+#include <unordered_set>
 namespace miniredis {
-void Database::set(std::string key, std::string value) {
+bool Database::set(std::string key, std::string value) {
     auto it=findLive(key);
+    if (it==store_.end() && store_.size()>=max_keys_) return false;
     if (it!=store_.end()) erase(it);
     store_.insert_or_assign(std::move(key), Entry{std::move(value), std::nullopt});
+    return true;
 }
 std::optional<std::string> Database::get(std::string_view key) {
     auto it = findLive(key);
@@ -34,7 +37,7 @@ std::expected<int64_t, std::string> Database::incrBy(std::string_view key, int64
         (delta < 0 && old < std::numeric_limits<int64_t>::min()-delta))
         return std::unexpected("ERR increment or decrement would overflow");
     int64_t result = old + delta;
-    if (it == store_.end()) set(std::string(key), std::to_string(result));
+    if (it == store_.end()) { if(!set(std::string(key), std::to_string(result))) return std::unexpected("ERR database key limit reached"); }
     else it->second.value = std::to_string(result);
     return result;
 }
@@ -84,5 +87,11 @@ std::size_t Database::size() {
     expireSome(store_.size()); return store_.size();
 }
 void Database::clear() { store_.clear(); expiry_.clear(); }
+
+bool Database::canSetPairs(std::span<const std::string> pairs) {
+    std::unordered_set<std::string_view> additions;
+    for(std::size_t i=0;i<pairs.size();i+=2) if(findLive(pairs[i])==store_.end()) additions.insert(pairs[i]);
+    return additions.size()<=max_keys_-store_.size();
+}
 
 }
