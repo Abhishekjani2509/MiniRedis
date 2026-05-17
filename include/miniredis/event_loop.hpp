@@ -4,6 +4,7 @@
 #include "miniredis/command_dispatcher.hpp"
 #include "miniredis/resp_parser.hpp"
 #include <csignal>
+#include <deque>
 #include <memory>
 #include <unordered_map>
 namespace miniredis {
@@ -18,6 +19,7 @@ private:
     void interest(uint64_t id);
     void readClient(uint64_t id);
     void writeClient(uint64_t id);
+    void schedule(uint64_t id);
     void executeClient(uint64_t id);
     Config config_;
     Socket listener_, epoll_;
@@ -25,6 +27,7 @@ private:
     CommandDispatcher dispatcher_;
     RespParser parser_;
     std::unordered_map<uint64_t,std::unique_ptr<Connection>> clients_;
+    std::deque<uint64_t> ready_;
     uint64_t next_id_=1;
     Metrics metrics_;
 };

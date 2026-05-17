@@ -34,7 +34,7 @@ void EventLoop::closeClient(uint64_t id) {
 void EventLoop::interest(uint64_t id) {
     auto it=clients_.find(id); if(it==clients_.end()) return;
     auto& c=*it->second;
-    if ((c.close_after_flush || c.read_eof) && c.output.size()==0) { closeClient(id); return; }
+    if ((c.close_after_flush || (c.read_eof && c.input.size()==0)) && c.output.size()==0) { closeClient(id); return; }
     epoll_event ev{}; ev.data.u64=id;
     if(!c.read_eof && !c.close_after_flush) ev.events|=EPOLLIN|EPOLLRDHUP;
     if(c.output.size()) ev.events|=EPOLLOUT;
@@ -65,33 +65,53 @@ void EventLoop::writeClient(uint64_t id) {
         else { closeClient(id); return; }
     }
 }
+void EventLoop::schedule(uint64_t id) {
+    auto it=clients_.find(id); if(it==clients_.end() || it->second->queued) return;
+    it->second->queued=true; ready_.push_back(id);
+}
 void EventLoop::executeClient(uint64_t id) {
     auto it=clients_.find(id); if(it==clients_.end()) return;
     auto& c=*it->second; if(c.close_after_flush) return;
-    auto result=parser_.parse(c.input.view());
-    if(auto* command=std::get_if<Complete>(&result)) {
-        auto encoded=encodeResp2(dispatcher_.execute(command->args),c.output.remaining());
-        c.input.consume(command->bytes_consumed); ++metrics_.commands;
-        if(!encoded || !c.output.append(*encoded)) { ++metrics_.output_limits; closeClient(id); }
-    } else if(std::holds_alternative<ProtocolError>(result) || !c.input.remaining()) {
-        ++metrics_.errors; c.close_after_flush=true;
-        if(!c.output.append("-ERR Protocol error\r\n")) closeClient(id);
+    for(int n=0;n<64;++n) {
+        auto result=parser_.parse(c.input.view());
+        if(auto* command=std::get_if<Complete>(&result)) {
+            auto encoded=encodeResp2(dispatcher_.execute(command->args),c.output.remaining());
+            c.input.consume(command->bytes_consumed); ++metrics_.commands;
+            if(!encoded || !c.output.append(*encoded)) { ++metrics_.output_limits; closeClient(id); return; }
+            if(!c.input.size()) return;
+        } else if(std::holds_alternative<ProtocolError>(result) || !c.input.remaining()) {
+            ++metrics_.errors; c.close_after_flush=true;
+            if(!c.output.append("-ERR Protocol error\r\n")) closeClient(id);
+            return;
+        } else {
+            if(c.read_eof) c.close_after_flush=true;
+            return;
+        }
     }
+    // Buffered work must run again even if the kernel has no further readable bytes.
+    if(c.input.size()) schedule(id);
 }
 void EventLoop::run(const volatile std::sig_atomic_t& stop) {
     std::cout << "event=start bind=" << config_.bind << " port=" << config_.port << std::endl;
     epoll_event events[128];
     while(!stop) {
-        int count=epoll_wait(epoll_.get(),events,128,20);
+        int count=epoll_wait(epoll_.get(),events,128,ready_.empty() ? 20 : 0);
         if(count<0) { if(errno==EINTR) continue; throw std::system_error(errno,std::generic_category(),"epoll_wait"); }
         for(int i=0;i<count;++i) {
             auto id=events[i].data.u64;
             if(id==0) { acceptClients(); continue; }
             if(events[i].events&EPOLLERR) { closeClient(id); continue; }
             if(events[i].events&(EPOLLIN|EPOLLRDHUP|EPOLLHUP)) readClient(id);
-            executeClient(id);
+            schedule(id);
             if(events[i].events&EPOLLOUT) writeClient(id);
             interest(id);
+        }
+        const auto turns=ready_.size();
+        for(std::size_t i=0;i<turns;++i) {
+            const auto id=ready_.front(); ready_.pop_front();
+            auto it=clients_.find(id); if(it==clients_.end()) continue;
+            it->second->queued=false;
+            executeClient(id); writeClient(id); interest(id);
         }
         db_.expireSome(64);
     }
