@@ -7,6 +7,28 @@ Reply CommandDispatcher::execute(std::span<const std::string> args, std::size_t 
     std::string cmd = args[0];
     for (auto& c : cmd) if (c >= 'A' && c <= 'Z') c += 'a'-'A';
     auto arity = [&] { return Reply::error("ERR wrong number of arguments for '"+cmd+"' command"); };
+    if (cmd == "select") {
+        if(args.size()!=2) return arity();
+        auto index=parseInteger(args[1]);
+        if(!index) return Reply::error("ERR value is not an integer or out of range");
+        return *index==0 ? Reply::simple("OK") : Reply::error("ERR DB index is out of range");
+    }
+    if (cmd == "hello") {
+        if(args.size()>2) return Reply::error("ERR unsupported HELLO options");
+        if(args.size()==2 && args[1]!="2") return Reply::error("NOPROTO unsupported protocol version");
+        return Reply::array({Reply::bulk("server"),Reply::bulk("miniredis"),Reply::bulk("version"),Reply::bulk("0.1.0"),
+            Reply::bulk("proto"),Reply::number(2),Reply::bulk("id"),Reply::number(0),Reply::bulk("mode"),Reply::bulk("standalone"),
+            Reply::bulk("role"),Reply::bulk("master"),Reply::bulk("modules"),Reply::array({})});
+    }
+    if (cmd == "client") {
+        if(args.size()==4) {
+            auto sub=args[1]; for(auto& c:sub) if(c>='A' && c<='Z') c+='a'-'A';
+            auto field=args[2]; for(auto& c:field) if(c>='A' && c<='Z') c+='a'-'A';
+            if(sub=="setinfo" && (field=="lib-name" || field=="lib-ver")) return Reply::simple("OK");
+        }
+        return Reply::error("ERR unsupported CLIENT subcommand");
+    }
+    if (cmd == "command") return Reply::error("ERR COMMAND introspection is unsupported");
     if (cmd == "ping") {
         if (args.size() == 1) return Reply::simple("PONG");
         if (args.size() == 2) return Reply::bulk(args[1]);
