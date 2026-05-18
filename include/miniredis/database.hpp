@@ -18,6 +18,10 @@ struct Entry {
 class Database {
 public:
     explicit Database(std::shared_ptr<IClock> clock = std::make_shared<SteadyClock>(), std::size_t max_keys = 100000) : clock_(std::move(clock)), max_keys_(max_keys) {}
+    Database(const Database&) = delete;
+    Database& operator=(const Database&) = delete;
+    Database(Database&&) = delete;
+    Database& operator=(Database&&) = delete;
     bool canSetPairs(std::span<const std::string> pairs);
     bool set(std::string key, std::string value);
     std::optional<std::string> get(std::string_view key);

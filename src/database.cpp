@@ -68,6 +68,7 @@ int64_t Database::ttlSeconds(std::string_view key) {
     if(!it->second.expiry) return -1;
     auto remaining=(*it->second.expiry)->first-clock_->nowMs();
     // Redis rounds TTL to the nearest second, not down.
+    if(remaining<0) remaining=0;
     return remaining/1000 + (remaining%1000>=500 ? 1 : 0);
 }
 bool Database::persist(std::string_view key) {

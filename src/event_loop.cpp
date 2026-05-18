@@ -4,6 +4,8 @@
 #include <sys/socket.h>
 #include <cerrno>
 #include <algorithm>
+#include <chrono>
+#include <vector>
 #include <iostream>
 #include <system_error>
 namespace miniredis {
@@ -92,7 +94,7 @@ void EventLoop::executeClient(uint64_t id) {
     if(c.input.size()) schedule(id);
 }
 void EventLoop::run(const volatile std::sig_atomic_t& stop) {
-    std::cout << "event=start bind=" << config_.bind << " port=" << config_.port << std::endl;
+    if(config_.log_level=="info" || config_.log_level=="debug") std::cout << "event=start bind=" << config_.bind << " port=" << config_.port << " max_input=" << config_.max_input << " max_output=" << config_.max_output << " max_clients=" << config_.max_clients << std::endl;
     epoll_event events[128];
     while(!stop) {
         int count=epoll_wait(epoll_.get(),events,128,ready_.empty() ? 20 : 0);
@@ -116,8 +118,18 @@ void EventLoop::run(const volatile std::sig_atomic_t& stop) {
         db_.expireSome(64);
     }
     listener_=Socket{};
+    // Stop accepting; give already queued replies a bounded opportunity to drain.
+    const auto deadline=std::chrono::steady_clock::now()+std::chrono::milliseconds(100);
+    while(!clients_.empty() && std::chrono::steady_clock::now()<deadline) {
+        int count=epoll_wait(epoll_.get(),events,128,5);
+        if(count<0 && errno!=EINTR) break;
+        for(int i=0;i<count;++i) { auto id=events[i].data.u64; writeClient(id); }
+        std::vector<uint64_t> done;
+        for(auto& [id,c]:clients_) if(c->output.size()==0) done.push_back(id);
+        for(auto id:done) closeClient(id);
+    }
     clients_.clear();
-    std::cout << "event=stop connections_total=" << metrics_.accepted << " commands_total=" << metrics_.commands
+    if(config_.log_level=="info" || config_.log_level=="debug") std::cout << "event=stop connections_total=" << metrics_.accepted << " commands_total=" << metrics_.commands
               << " protocol_errors_total=" << metrics_.errors << " bytes_in_total=" << metrics_.bytes_in
               << " bytes_out_total=" << metrics_.bytes_out << " rejected_clients_total=" << metrics_.rejected
               << " expired_keys_total=" << db_.expiredCount() << " output_limit_disconnects_total=" << metrics_.output_limits << std::endl;
