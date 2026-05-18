@@ -6,3 +6,5 @@
 - Exact DBSIZE removes all due expiry entries, costing O(e log n). This and synchronous FLUSHDB are documented exceptions to bounded event-loop work. They are administrative operations and can increase latency.
 - The PDF says TTL rounds down, but Redis rounds to the nearest second; use tested Redis behavior. Reference: https://github.com/redis/redis/blob/7.0/src/expire.c (`ttlGenericCommand`).
 - GTest 1.14.0 is supplied by the Ubuntu 24.04 development image and required exactly by CMake, avoiding a separate build-time FetchContent download.
+- Networking budgets are 64 commands and 64 KiB read/write per client turn; accept budget is 64. Runnable clients are explicitly rescheduled after their command budget. Shutdown flushes queued output for at most 100 ms.
+- A 100,000-key hard storage limit bounds cardinality, not total database bytes. Global OOM remains fail-stop; there is no eviction policy.
