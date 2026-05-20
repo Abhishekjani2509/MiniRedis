@@ -14,8 +14,15 @@ def benchmark(command,pid):
     cpu0,rss=proc_stats(pid); start=time.monotonic()
     with tempfile.TemporaryFile() as out,tempfile.TemporaryFile() as err:
         p=subprocess.Popen(command,stdout=out,stderr=err)
-        while p.poll() is None:
-            _,sample=proc_stats(pid); rss=max(rss,sample); time.sleep(.01)
+        try:
+            while p.poll() is None:
+                if time.monotonic()-start>120: raise TimeoutError("benchmark repetition exceeded 120 seconds")
+                _,sample=proc_stats(pid); rss=max(rss,sample); time.sleep(.01)
+        finally:
+            if p.poll() is None:
+                p.terminate()
+                try: p.wait(timeout=5)
+                except subprocess.TimeoutExpired: p.kill(); p.wait()
         elapsed=time.monotonic()-start; cpu1,sample=proc_stats(pid); rss=max(rss,sample)
         out.seek(0); raw=out.read().decode(); err.seek(0); stderr=err.read().decode()
         if p.returncode: raise RuntimeError((command,raw,stderr))
@@ -34,7 +41,7 @@ def run(a):
     for f in sorted([*Path("src").glob("*.cpp"),*Path("include/miniredis").glob("*.hpp")]):source.update(f.read_bytes())
     env={"platform":platform.platform(),"architecture":platform.machine(),"cpu_count":os.cpu_count(),"cpuinfo":Path("/proc/cpuinfo").read_text(),"memory":Path("/proc/meminfo").read_text(),"compiler":subprocess.check_output(["g++","--version"],text=True),"redis":subprocess.check_output(["redis-server","--version"],text=True),"benchmark":subprocess.check_output(["redis-benchmark","--version"],text=True),"compile_flags":"-O3 -DNDEBUG -std=c++23","containerized":Path("/.dockerenv").exists(),"source_sha256":source.hexdigest(),"settings":vars(a),"latency_note":"redis-benchmark pipeline latency semantics; samples within a pipeline are correlated","rss_note":"maximum process RSS sampled every 10 ms; not an exact allocation peak","cpu_note":"server user+system CPU delta; short runs have coarse clock-tick resolution"}
     (destination/"environment.json").write_text(json.dumps(env,indent=2))
-    configs=list(itertools.product([1,10,50,100],[0,16,64,1024],[1,16,64])) if a.matrix=="full" else [(1,64,1),(50,64,1),(50,64,16),(100,1024,64)]
+    configs=list(itertools.product([1,10,50,100],[0,16,64,1024],[1,16,64])) if a.matrix=="full" else [(1,1024,64)] if a.matrix=="latency" else [(1,64,1),(50,64,1),(50,64,16),(100,1024,64)]
     output=(destination/"runs.jsonl").open("w")
     try:
       for ci,(clients,payload,pipeline) in enumerate(configs):
@@ -69,11 +76,13 @@ def run(a):
                 client.close()
               finally:
                 server.terminate();server.wait(timeout=5)
+                log.seek(0)
+                (destination/f"server-{engine}-c{clients}-b{payload}-p{pipeline}.log").write_bytes(log.read())
         print(f"Benchmark config {ci+1}/{len(configs)} complete: clients={clients} bytes={payload} pipeline={pipeline}",flush=True)
     finally: output.close()
 
 if __name__=="__main__":
-    p=argparse.ArgumentParser();p.add_argument("--binary",default="build/release/miniredis-server");p.add_argument("--output",default="benchmarks/results/final");p.add_argument("--matrix",choices=["full","quick"],default="full");p.add_argument("--requests",type=int,default=10000);p.add_argument("--keys",type=int,default=1000);p.add_argument("--repetitions",type=int,default=5)
+    p=argparse.ArgumentParser();p.add_argument("--binary",default="build/release/miniredis-server");p.add_argument("--output",default="benchmarks/results/final");p.add_argument("--matrix",choices=["full","quick","latency"],default="full");p.add_argument("--requests",type=int,default=10000);p.add_argument("--keys",type=int,default=1000);p.add_argument("--repetitions",type=int,default=5)
     a=p.parse_args()
     if a.requests<1 or a.keys<1 or a.repetitions<5:p.error("positive request/key counts and at least five repetitions required")
     run(a)
