@@ -22,3 +22,5 @@ M8 complete: 64-command fair scheduling with runnable queue, ordered pipelines, 
 
 M9: redis-cli compatibility, sanitizer CI preset and hostile-client integration. Supported handshake: HELLO 2, SELECT 0 and CLIENT SETINFO; COMMAND and RESP3 explicitly rejected.
 M9 validation: full ASan/UBSan suite passed. Added shutdown drain deadline, noncopyable expiry-index ownership, parser EOF/error ordering and CLI boundary regressions.
+
+M10 follow-up: the full benchmark exposed a large-pipeline SET slowdown and a failed diagnostic run. Enabled TCP_NODELAY on accepted sockets; the isolated 10,000-request workload now completes without disconnects. Completed and interrupted diagnostic data are retained separately. Final numeric review also added negative EXPIRE conversion-overflow parity coverage.

@@ -10,6 +10,10 @@
 #include <string_view>
 #include <unordered_map>
 namespace miniredis {
+struct StringHash {
+    using is_transparent = void;
+    std::size_t operator()(std::string_view key) const noexcept { return std::hash<std::string_view>{}(key); }
+};
 using ExpiryIndex = std::multimap<int64_t, std::string>;
 struct Entry {
     std::string value;
@@ -37,7 +41,7 @@ public:
     void clear();
     std::size_t size();
 private:
-    using Store = std::unordered_map<std::string, Entry>;
+    using Store = std::unordered_map<std::string, Entry, StringHash, std::equal_to<>>;
     Store::iterator findLive(std::string_view key);
     void erase(Store::iterator it);
     Store store_;

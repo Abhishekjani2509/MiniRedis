@@ -43,7 +43,7 @@ std::expected<int64_t, std::string> Database::incrBy(std::string_view key, int64
 }
 
 Database::Store::iterator Database::findLive(std::string_view key) {
-    auto it=store_.find(std::string(key));
+    auto it=store_.find(key);
     if(it!=store_.end() && it->second.expiry && (*it->second.expiry)->first<=clock_->nowMs()) {
         erase(it); ++expired_count_; return store_.end();
     }
@@ -55,7 +55,8 @@ void Database::erase(Store::iterator it) {
 }
 std::expected<bool, std::string> Database::expire(std::string_view key, int64_t seconds) {
     const auto now=clock_->nowMs();
-    if(seconds>0 && seconds>(std::numeric_limits<int64_t>::max()-now)/1000)
+    if(seconds<std::numeric_limits<int64_t>::min()/1000 ||
+       (seconds>0 && seconds>(std::numeric_limits<int64_t>::max()-now)/1000))
         return std::unexpected("ERR invalid expire time in 'expire' command");
     auto it=findLive(key); if(it==store_.end()) return false;
     if(seconds<=0) { erase(it); return true; }

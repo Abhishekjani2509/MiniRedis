@@ -2,6 +2,8 @@
 #include "miniredis/resp_encoder.hpp"
 #include <sys/epoll.h>
 #include <sys/socket.h>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
 #include <cerrno>
 #include <algorithm>
 #include <chrono>
@@ -21,6 +23,8 @@ void EventLoop::acceptClients() {
         Socket fd(accept4(listener_.get(),nullptr,nullptr,SOCK_NONBLOCK|SOCK_CLOEXEC));
         if(fd.get()<0) { if(errno==EINTR) continue; return; }
         if(clients_.size()>=config_.max_clients) { ++metrics_.rejected; continue; }
+        int no_delay=1;
+        if(setsockopt(fd.get(),IPPROTO_TCP,TCP_NODELAY,&no_delay,sizeof(no_delay))<0) { ++metrics_.rejected; continue; }
         const auto id=next_id_++;
         epoll_event ev{}; ev.events=EPOLLIN|EPOLLRDHUP; ev.data.u64=id;
         if(epoll_ctl(epoll_.get(),EPOLL_CTL_ADD,fd.get(),&ev)<0) { ++metrics_.rejected; continue; }

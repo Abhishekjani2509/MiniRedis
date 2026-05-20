@@ -24,6 +24,7 @@ TEST(Expiration, BoundedCleanupAndIndexMemory) {
     clock->now+=1001; EXPECT_EQ(db.expireSome(7),7); EXPECT_EQ(db.expiryRecords(),93);
     EXPECT_EQ(db.size(),1); EXPECT_EQ(db.expiryRecords(),0);
     EXPECT_FALSE(db.expire("k",std::numeric_limits<int64_t>::max())); EXPECT_EQ(db.get("k"),"x");
+    EXPECT_FALSE(db.expire("k",std::numeric_limits<int64_t>::min())); EXPECT_EQ(db.get("k"),"x");
     db.clear(); EXPECT_EQ(db.expiryRecords(),0);
 }
 TEST(Expiration, EveryReadAndMutationTreatsExpiredAsMissing) {
