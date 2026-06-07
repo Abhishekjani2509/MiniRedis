@@ -1,0 +1,10 @@
+{
+  "host_cpu": "Apple M4",
+  "host_memory_bytes": 17179869184,
+  "docker_vm_cpus": 10,
+  "docker_vm_memory_bytes": 8218034176,
+  "container_cpu_quota": 0,
+  "container_memory_limit": 0,
+  "container_cpuset": "",
+  "note": "Shared Docker Desktop Linux ARM64 VM on macOS; no CPU pinning or dedicated resource isolation."
+}
