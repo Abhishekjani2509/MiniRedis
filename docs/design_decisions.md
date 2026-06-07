@@ -8,3 +8,5 @@
 - GTest 1.14.0 is supplied by the Ubuntu 24.04 development image and required exactly by CMake, avoiding a separate build-time FetchContent download.
 - Networking budgets are 64 commands and 64 KiB read/write per client turn; accept budget is 64. Runnable clients are explicitly rescheduled after their command budget. Shutdown flushes queued output for at most 100 ms.
 - A 100,000-key hard storage limit bounds cardinality, not total database bytes. Global OOM remains fail-stop; there is no eviction policy.
+- Allocation probe measured 20,000 allocations for 10,000 GETs with a 64-byte key/value. Transparent string hashing removes the temporary lookup key; returned values remain owned for lifetime safety.
+- Accepted sockets enable TCP_NODELAY. Large request pipelines split by the read budget otherwise interacted with Nagle/delayed ACK and caused severe single-client SET latency; controlled before/after benchmark results are retained.
