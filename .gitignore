@@ -3,3 +3,7 @@ build/
 .DS_Store
 *.pyc
 __pycache__/
+
+# Local project briefs (not published)
+instructions.md
+MiniRedis_Complete_Technical_Design.pdf
