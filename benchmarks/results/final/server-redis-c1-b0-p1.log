@@ -1,0 +1,10 @@
+4000:C 06 Dec 2026 01:28:16.319 # oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+4000:C 06 Dec 2026 01:28:16.319 # Redis version=7.0.15, bits=64, commit=00000000, modified=0, pid=4000, just started
+4000:C 06 Dec 2026 01:28:16.319 # Configuration loaded
+4000:M 06 Dec 2026 01:28:16.319 * monotonic clock: POSIX clock_gettime
+4000:M 06 Dec 2026 01:28:16.319 * Running mode=standalone, port=40085.
+4000:M 06 Dec 2026 01:28:16.319 # Server initialized
+4000:M 06 Dec 2026 01:28:16.321 * Ready to accept connections
+4000:signal-handler (1796520534) Received SIGTERM scheduling shutdown...
+4000:M 06 Dec 2026 01:28:55.049 # User requested shutdown...
+4000:M 06 Dec 2026 01:28:55.049 # Redis is now ready to exit, bye bye...
