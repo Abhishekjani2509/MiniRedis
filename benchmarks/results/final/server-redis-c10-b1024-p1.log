@@ -1,0 +1,10 @@
+4922:C 06 Dec 2026 01:35:18.014 # oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+4922:C 06 Dec 2026 01:35:18.014 # Redis version=7.0.15, bits=64, commit=00000000, modified=0, pid=4922, just started
+4922:C 06 Dec 2026 01:35:18.014 # Configuration loaded
+4922:M 06 Dec 2026 01:35:18.014 * monotonic clock: POSIX clock_gettime
+4922:M 06 Dec 2026 01:35:18.015 * Running mode=standalone, port=60897.
+4922:M 06 Dec 2026 01:35:18.015 # Server initialized
+4922:M 06 Dec 2026 01:35:18.016 * Ready to accept connections
+4922:signal-handler (1796520923) Received SIGTERM scheduling shutdown...
+4922:M 06 Dec 2026 01:35:23.621 # User requested shutdown...
+4922:M 06 Dec 2026 01:35:23.621 # Redis is now ready to exit, bye bye...
