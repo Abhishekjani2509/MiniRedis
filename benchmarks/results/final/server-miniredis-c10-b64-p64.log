@@ -1,0 +1,2 @@
+event=start bind=127.0.0.1 port=37331 max_input=1048576 max_output=4194304 max_clients=10000
+event=stop connections_total=199 commands_total=1508660 protocol_errors_total=0 bytes_in_total=94061282 bytes_out_total=40755640 rejected_clients_total=0 expired_keys_total=0 output_limit_disconnects_total=0
