@@ -1,0 +1,10 @@
+5008:C 06 Dec 2026 01:35:26.007 # oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+5008:C 06 Dec 2026 01:35:26.007 # Redis version=7.0.15, bits=64, commit=00000000, modified=0, pid=5008, just started
+5008:C 06 Dec 2026 01:35:26.007 # Configuration loaded
+5008:M 06 Dec 2026 01:35:26.007 * monotonic clock: POSIX clock_gettime
+5008:M 06 Dec 2026 01:35:26.007 * Running mode=standalone, port=49449.
+5008:M 06 Dec 2026 01:35:26.007 # Server initialized
+5008:M 06 Dec 2026 01:35:26.008 * Ready to accept connections
+5008:signal-handler (1796520926) Received SIGTERM scheduling shutdown...
+5008:M 06 Dec 2026 01:35:26.712 # User requested shutdown...
+5008:M 06 Dec 2026 01:35:26.712 # Redis is now ready to exit, bye bye...
