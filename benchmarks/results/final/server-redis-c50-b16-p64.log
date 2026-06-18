@@ -1,0 +1,10 @@
+5266:C 06 Dec 2026 01:35:51.581 # oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+5266:C 06 Dec 2026 01:35:51.581 # Redis version=7.0.15, bits=64, commit=00000000, modified=0, pid=5266, just started
+5266:C 06 Dec 2026 01:35:51.581 # Configuration loaded
+5266:M 06 Dec 2026 01:35:51.581 * monotonic clock: POSIX clock_gettime
+5266:M 06 Dec 2026 01:35:51.581 * Running mode=standalone, port=40395.
+5266:M 06 Dec 2026 01:35:51.581 # Server initialized
+5266:M 06 Dec 2026 01:35:51.582 * Ready to accept connections
+5266:signal-handler (1796520952) Received SIGTERM scheduling shutdown...
+5266:M 06 Dec 2026 01:35:52.090 # User requested shutdown...
+5266:M 06 Dec 2026 01:35:52.090 # Redis is now ready to exit, bye bye...
