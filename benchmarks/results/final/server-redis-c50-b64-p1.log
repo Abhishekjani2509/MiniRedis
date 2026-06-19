@@ -1,0 +1,10 @@
+5290:C 06 Dec 2026 01:35:52.096 # oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+5290:C 06 Dec 2026 01:35:52.096 # Redis version=7.0.15, bits=64, commit=00000000, modified=0, pid=5290, just started
+5290:C 06 Dec 2026 01:35:52.096 # Configuration loaded
+5290:M 06 Dec 2026 01:35:52.096 * monotonic clock: POSIX clock_gettime
+5290:M 06 Dec 2026 01:35:52.096 * Running mode=standalone, port=55893.
+5290:M 06 Dec 2026 01:35:52.096 # Server initialized
+5290:M 06 Dec 2026 01:35:52.098 * Ready to accept connections
+5290:signal-handler (1796520957) Received SIGTERM scheduling shutdown...
+5290:M 06 Dec 2026 01:35:57.406 # User requested shutdown...
+5290:M 06 Dec 2026 01:35:57.406 # Redis is now ready to exit, bye bye...
