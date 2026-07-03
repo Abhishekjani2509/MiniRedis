@@ -1,0 +1,10 @@
+5978:C 06 Dec 2026 01:37:27.459 # oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+5978:C 06 Dec 2026 01:37:27.459 # Redis version=7.0.15, bits=64, commit=00000000, modified=0, pid=5978, just started
+5978:C 06 Dec 2026 01:37:27.459 # Configuration loaded
+5978:M 06 Dec 2026 01:37:27.459 * monotonic clock: POSIX clock_gettime
+5978:M 06 Dec 2026 01:37:27.459 * Running mode=standalone, port=60399.
+5978:M 06 Dec 2026 01:37:27.459 # Server initialized
+5978:M 06 Dec 2026 01:37:27.461 * Ready to accept connections
+5978:signal-handler (1796521049) Received SIGTERM scheduling shutdown...
+5978:M 06 Dec 2026 01:37:29.388 # User requested shutdown...
+5978:M 06 Dec 2026 01:37:29.388 # Redis is now ready to exit, bye bye...
