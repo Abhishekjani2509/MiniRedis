@@ -26,3 +26,5 @@ M9 validation: full ASan/UBSan suite passed. Added shutdown drain deadline, nonc
 M10 follow-up: the full benchmark exposed a large-pipeline SET slowdown and a failed diagnostic run. Enabled TCP_NODELAY on accepted sockets; the isolated 10,000-request workload now completes without disconnects. Completed and interrupted diagnostic data are retained separately. Final numeric review also added negative EXPIRE conversion-overflow parity coverage.
 
 M10 complete: all 1,440 final benchmark repetitions finished (100,000 requests each; five repetitions per workload/server/configuration). Source digest matches the tested source. Raw logs, host/VM metadata and summary CSV retained; performance.md reports measured results and limitations.
+
+M11 documentation: architecture, low-level design, protocol, limitations, troubleshooting and the 2-minute/10-minute walkthrough with 20 technical questions completed.
