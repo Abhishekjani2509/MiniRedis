@@ -10,3 +10,5 @@
 - A 100,000-key hard storage limit bounds cardinality, not total database bytes. Global OOM remains fail-stop; there is no eviction policy.
 - Allocation probe measured 20,000 allocations for 10,000 GETs with a 64-byte key/value. Transparent string hashing removes the temporary lookup key; returned values remain owned for lifetime safety.
 - Accepted sockets enable TCP_NODELAY. Large request pipelines split by the read budget otherwise interacted with Nagle/delayed ACK and caused severe single-client SET latency; controlled before/after benchmark results are retained.
+- Server orchestration lives directly in EventLoop; buffers are header-only, and expiration is part of Database. The illustrative separate server/connection/expiration source wrappers were omitted to keep ownership explicit and avoid pass-through abstractions.
+- Local instructions.md and the design PDF are ignored and removed from every published commit tree. Public docs are sufficient for fresh clones.
