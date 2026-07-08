@@ -2,3 +2,5 @@
 build
 .cache
 **/__pycache__
+instructions.md
+MiniRedis_Complete_Technical_Design.pdf
