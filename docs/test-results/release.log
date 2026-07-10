@@ -1,0 +1,170 @@
+Start testing: Dec 06 01:27 UTC
+----------------------------------------------------------
+1/7 Testing: differential
+1/7 Test: differential
+Command: "/usr/bin/python3" "/workspace/tests/integration/differential.py" "/workspace/build/release/miniredis-command-driver"
+Directory: /workspace/build/release
+"differential" start time: Dec 06 01:27 UTC
+Output:
+----------------------------------------------------------
+Redis differential: 44 commands matched exactly
+<end of output>
+Test time =   0.17 sec
+----------------------------------------------------------
+Test Passed.
+"differential" end time: Dec 06 01:27 UTC
+"differential" time elapsed: 00:00:00
+----------------------------------------------------------
+
+2/7 Testing: networking
+2/7 Test: networking
+Command: "/usr/bin/python3" "/workspace/tests/integration/network.py" "/workspace/build/release/miniredis-server"
+Directory: /workspace/build/release
+"networking" start time: Dec 06 01:27 UTC
+Output:
+----------------------------------------------------------
+Networking: 100 simultaneous clients, binary fragmentation, large transfers and disconnects passed
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"networking" end time: Dec 06 01:27 UTC
+"networking" time elapsed: 00:00:00
+----------------------------------------------------------
+
+3/7 Testing: pipeline
+3/7 Test: pipeline
+Command: "/usr/bin/python3" "/workspace/tests/integration/pipeline.py" "/workspace/build/release/miniredis-server"
+Directory: /workspace/build/release
+"pipeline" start time: Dec 06 01:27 UTC
+Output:
+----------------------------------------------------------
+Pipeline ordering and budget rescheduling passed
+<end of output>
+Test time =   0.03 sec
+----------------------------------------------------------
+Test Passed.
+"pipeline" end time: Dec 06 01:27 UTC
+"pipeline" time elapsed: 00:00:00
+----------------------------------------------------------
+
+4/7 Testing: cli_compatibility
+4/7 Test: cli_compatibility
+Command: "/usr/bin/python3" "/workspace/tests/integration/cli_compatibility.py" "/workspace/build/release/miniredis-server"
+Directory: /workspace/build/release
+"cli_compatibility" start time: Dec 06 01:27 UTC
+Output:
+----------------------------------------------------------
+redis-cli 7.0.15: compatibility passed
+<end of output>
+Test time =   0.04 sec
+----------------------------------------------------------
+Test Passed.
+"cli_compatibility" end time: Dec 06 01:27 UTC
+"cli_compatibility" time elapsed: 00:00:00
+----------------------------------------------------------
+
+5/7 Testing: safety
+5/7 Test: safety
+Command: "/usr/bin/python3" "/workspace/tests/integration/safety.py" "/workspace/build/release/miniredis-server"
+Directory: /workspace/build/release
+"safety" start time: Dec 06 01:27 UTC
+Output:
+----------------------------------------------------------
+Safety: slow reader, malformed frames, RST storms and recovery passed
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Passed.
+"safety" end time: Dec 06 01:27 UTC
+"safety" time elapsed: 00:00:00
+----------------------------------------------------------
+
+6/7 Testing: edge_cases
+6/7 Test: edge_cases
+Command: "/usr/bin/python3" "/workspace/tests/integration/edge_cases.py" "/workspace/build/release/miniredis-server"
+Directory: /workspace/build/release
+"edge_cases" start time: Dec 06 01:27 UTC
+Output:
+----------------------------------------------------------
+Edge cases: CLI validation, every TCP split, random fragmentation and trailing partial EOF passed
+<end of output>
+Test time =   0.04 sec
+----------------------------------------------------------
+Test Passed.
+"edge_cases" end time: Dec 06 01:27 UTC
+"edge_cases" time elapsed: 00:00:00
+----------------------------------------------------------
+
+7/7 Testing: unit
+7/7 Test: unit
+Command: "/workspace/build/release/miniredis_tests"
+Directory: /workspace/build/release
+"unit" start time: Dec 06 01:27 UTC
+Output:
+----------------------------------------------------------
+Running main() from ./googletest/src/gtest_main.cc
+[==========] Running 16 tests from 6 test suites.
+[----------] Global test environment set-up.
+[----------] 1 test from Build
+[ RUN      ] Build.Version
+[       OK ] Build.Version (0 ms)
+[----------] 1 test from Build (0 ms total)
+
+[----------] 2 tests from Storage
+[ RUN      ] Storage.MissingOverwriteDelete
+[       OK ] Storage.MissingOverwriteDelete (0 ms)
+[ RUN      ] Storage.BinaryAndEmptyStrings
+[       OK ] Storage.BinaryAndEmptyStrings (0 ms)
+[----------] 2 tests from Storage (0 ms total)
+
+[----------] 3 tests from Network
+[ RUN      ] Network.SocketMoveClosesExactlyOnce
+[       OK ] Network.SocketMoveClosesExactlyOnce (0 ms)
+[ RUN      ] Network.ListenerNonblockingAndCloseOnExec
+[       OK ] Network.ListenerNonblockingAndCloseOnExec (0 ms)
+[ RUN      ] Network.BuffersPreserveSuffixAndBounds
+[       OK ] Network.BuffersPreserveSuffixAndBounds (0 ms)
+[----------] 3 tests from Network (0 ms total)
+
+[----------] 4 tests from Resp
+[ RUN      ] Resp.EveryPrefixAndBinaryPayload
+[       OK ] Resp.EveryPrefixAndBinaryPayload (0 ms)
+[ RUN      ] Resp.RejectsMalformedAndOversizedInput
+[       OK ] Resp.RejectsMalformedAndOversizedInput (0 ms)
+[ RUN      ] Resp.ExactReplyBytesAndOutputLimit
+[       OK ] Resp.ExactReplyBytesAndOutputLimit (0 ms)
+[ RUN      ] Resp.DeterministicMalformedCorpus
+[       OK ] Resp.DeterministicMalformedCorpus (0 ms)
+[----------] 4 tests from Resp (0 ms total)
+
+[----------] 3 tests from Commands
+[ RUN      ] Commands.IntegerOverflowPreservesValue
+[       OK ] Commands.IntegerOverflowPreservesValue (0 ms)
+[ RUN      ] Commands.ArityAndOptionsDoNotMutate
+[       OK ] Commands.ArityAndOptionsDoNotMutate (0 ms)
+[ RUN      ] Commands.KeyLimitRejectsWholeMset
+[       OK ] Commands.KeyLimitRejectsWholeMset (0 ms)
+[----------] 3 tests from Commands (0 ms total)
+
+[----------] 3 tests from Expiration
+[ RUN      ] Expiration.BoundariesAndOverwriteRules
+[       OK ] Expiration.BoundariesAndOverwriteRules (0 ms)
+[ RUN      ] Expiration.BoundedCleanupAndIndexMemory
+[       OK ] Expiration.BoundedCleanupAndIndexMemory (0 ms)
+[ RUN      ] Expiration.EveryReadAndMutationTreatsExpiredAsMissing
+[       OK ] Expiration.EveryReadAndMutationTreatsExpiredAsMissing (0 ms)
+[----------] 3 tests from Expiration (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 16 tests from 6 test suites ran. (0 ms total)
+[  PASSED  ] 16 tests.
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"unit" end time: Dec 06 01:27 UTC
+"unit" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Dec 06 01:27 UTC
