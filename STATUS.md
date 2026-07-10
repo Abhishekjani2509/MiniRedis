@@ -1,30 +1,46 @@
 # MiniRedis status
 
-M1: C++23 core library, server executable, CMake presets and GoogleTest foundation prepared.
-Validation: GCC 13.3/Linux ARM64 Debug configure/build and GoogleTest smoke test passed. Remaining: M2–M11.
+Implementation and local release validation are complete for all 11 milestones.
 
-M1 complete: Docker dev/runtime stages and Linux CI matrix added. Local Linux Debug build/test passed; hosted CI pending push.
+| Milestone | Delivered and verified |
+|---|---|
+| M1 | C++23/CMake foundation, Docker dev/runtime targets, Linux CI |
+| M2 | Owning string storage and core key operations |
+| M3 | Nonblocking listener, RAII sockets and bounded buffers |
+| M4 | Binary-safe RESP2 parser/encoder and malformed-input tests |
+| M5 | Dispatcher, checked integer operations and Redis differential tests |
+| M6 | epoll loop, partial I/O, concurrency and disconnect handling |
+| M7 | Monotonic TTL, lazy expiration and bounded ordered-index cleanup |
+| M8 | Fair runnable pipeline queue, MGET/MSET and output caps |
+| M9 | redis-cli compatibility, ASan/UBSan and edge-case regressions |
+| M10 | Allocation/TCP latency improvements and completed matched benchmarks |
+| M11 | Architecture, protocol, limitations, walkthrough, quick start and validation report |
 
-M2: owning string Entry and hash-table database introduced.
-M2 complete: SET/GET/DEL/EXISTS, binary keys/values, duplicate semantics and overwrites. Linux Debug storage tests passed.
+## Local validation
 
-M3 complete: nonblocking IPv4 listener, move-only RAII sockets and capped offset buffers. Socket flags, closure, invalid address and buffer bounds tested in Linux.
+- Debug: all 7 CTest groups passed.
+- Release: all 7 CTest groups passed.
+- ASan + UBSan: all 7 CTest groups passed with leak detection and halt-on-UB enabled.
+- Unit coverage: 16 GoogleTest cases; differential coverage: 44 commands matched Redis exactly.
+- Integration: 100 simultaneous clients, fragmentation, large replies, long pipelines, slow readers, malformed frames and half-close/reset.
+- Final Docker image built from a clean image-stage source tree and passed all 7 Release CTest groups.
+- Runtime image answered redis-cli PING with PONG and ran as UID 65534.
+- All 1,440 final benchmark repetitions completed, with no protocol-error or output-limit disconnect counters in the 48 MiniRedis server logs.
+- Final benchmark source digest matches the implementation source. Raw data, environment details and comparison CSV are retained.
+- Python syntax, relative documentation links and whitespace checks passed.
 
-M4 complete: bounded RESP2 array/bulk parser and all reply types. Every prefix of a binary frame, invalid lengths, exact bytes and seeded malformed corpus tested.
+Test transcripts: `docs/test-results/`. Detailed acceptance report: `docs/validation.md`.
+Performance measurements and limitations: `docs/performance.md`.
 
-M5: dispatcher, arity validation and overflow-safe integer operations. Differential test compares core replies to an isolated Redis process; networking integration follows in M6.
+## Delivery checks
 
-M6: epoll multiplexing, generation-safe connection IDs, partial I/O, configurable caps, SIGINT/SIGTERM, 100 simultaneous client integration and half-close tests.
+Target: https://github.com/Abhishekjani2509/MiniRedis (`main`, existing public visibility).
+The release history is specified as 29 commits; `python3 scripts/verify_history.py` verifies messages, dates and attribution.
+The README CI badge and repository Actions page report hosted CI independently of local checks.
+Local `instructions.md` and the design PDF are ignored, excluded from Docker context and removed from every published commit tree.
 
-M7 complete: monotonic TTL, lazy expiry and bounded indexed cleanup. Fake-clock boundary, 10,000 expiry resets, overwrite/persist, dense cleanup and Redis TTL differential tests added.
+## Deliberate limitations and future work
 
-M8 complete: 64-command fair scheduling with runnable queue, ordered pipelines, half-close drain, MGET/MSET, capped reply encoding, and 100,000-key storage limit. Atomic MSET validation and overflow disconnect integration tests added.
+Persistence, replication, authentication/TLS, RESP3, global byte quotas and native macOS networking are outside v1. Exact DBSIZE and FLUSHDB can block the event loop; short-run timing comparisons are noisy. See `docs/limitations.md` and `docs/design_decisions.md`.
 
-M9: redis-cli compatibility, sanitizer CI preset and hostile-client integration. Supported handshake: HELLO 2, SELECT 0 and CLIENT SETINFO; COMMAND and RESP3 explicitly rejected.
-M9 validation: full ASan/UBSan suite passed. Added shutdown drain deadline, noncopyable expiry-index ownership, parser EOF/error ordering and CLI boundary regressions.
-
-M10 follow-up: the full benchmark exposed a large-pipeline SET slowdown and a failed diagnostic run. Enabled TCP_NODELAY on accepted sockets; the isolated 10,000-request workload now completes without disconnects. Completed and interrupted diagnostic data are retained separately. Final numeric review also added negative EXPIRE conversion-overflow parity coverage.
-
-M10 complete: all 1,440 final benchmark repetitions finished (100,000 requests each; five repetitions per workload/server/configuration). Source digest matches the tested source. Raw logs, host/VM metadata and summary CSV retained; performance.md reports measured results and limitations.
-
-M11 documentation: architecture, low-level design, protocol, limitations, troubleshooting and the 2-minute/10-minute walkthrough with 20 technical questions completed.
+The initial full performance attempt exposed a TCP latency problem. Completed and interrupted diagnostic evidence is preserved separately from the successful final matrix; TCP_NODELAY fixed the exercised workload. Negative EXPIRE conversion overflow is covered by a final parity regression test.
