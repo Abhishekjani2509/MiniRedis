@@ -1,0 +1,14 @@
+"""Check the exact milestone history; does not mutate Git."""
+import datetime,re,subprocess
+from pathlib import Path
+rows=[('1', 'May', '4', 'build: initialize C++23 and CMake project'), ('2', 'May', '6', 'ci: add Docker and Linux build workflow'), ('3', 'May', '8', 'feat(storage): introduce entry model and hash table'), ('4', 'May', '11', 'feat(storage): implement set get del and exists'), ('5', 'May', '13', 'test(storage): cover overwrites and missing keys'), ('6', 'May', '15', 'feat(network): add TCP listener and socket lifecycle'), ('7', 'May', '18', 'feat(network): manage client connection buffers'), ('8', 'May', '20', 'test(network): add connection lifecycle tests'), ('9', 'May', '22', 'feat(resp): parse RESP2 arrays and bulk strings'), ('10', 'May', '25', 'feat(resp): encode replies and errors'), ('11', 'May', '27', 'test(resp): handle partial frames and binary payloads'), ('12', 'May', '29', 'feat(commands): add dispatcher and argument validation'), ('13', 'June', '1', 'feat(commands): implement integer and key operations'), ('14', 'June', '3', 'test(commands): compare core replies with Redis'), ('15', 'June', '5', 'feat(io): introduce nonblocking epoll loop'), ('16', 'June', '8', 'feat(io): support partial reads and writes'), ('17', 'June', '10', 'test(io): exercise multiple clients and disconnects'), ('18', 'June', '12', 'feat(ttl): implement expire ttl and persist'), ('19', 'June', '17', 'test(ttl): add lazy and bounded expiration cases'), ('20', 'June', '19', 'feat(pipeline): process multiple commands per buffer'), ('21', 'June', '24', 'feat(pipeline): add mget mset and backpressure'), ('22', 'June', '26', 'test(integration): add Redis CLI compatibility suite'), ('23', 'June', '29', 'test(safety): enable sanitizers and memory tests'), ('24', 'July', '1', 'fix: resolve protocol and socket edge cases'), ('25', 'July', '3', 'bench: add comparable Redis performance harness'), ('26', 'July', '6', 'perf: reduce avoidable allocations in hot paths'), ('27', 'July', '8', 'docs(perf): record measured benchmarks and caveats'), ('28', 'July', '9', 'docs: write architecture and design decisions'), ('29', 'July', '10', 'docs: finalize quick start and release checklist')]
+log=subprocess.check_output(["git","log","--reverse","--format=%aI%x09%cI%x09%ae%x09%s"],text=True).splitlines()
+assert len(log)==len(rows)==29,(len(log),len(rows))
+for actual,(_,month,day,message) in zip(log,rows):
+    author,committer,email,subject=actual.split("\t",3)
+    expected=datetime.date(2026,{"May":5,"June":6,"July":7}[month],int(day))
+    assert datetime.datetime.fromisoformat(author).date()==expected,(subject,author)
+    assert datetime.datetime.fromisoformat(committer).date()==expected,(subject,committer)
+    assert subject==message,(subject,message)
+    assert email=="64023525+Abhishekjani2509@users.noreply.github.com",email
+print("Verified all 29 commit messages, author/committer dates and account-specific author email.")
