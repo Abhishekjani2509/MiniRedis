@@ -39,7 +39,7 @@ The final benchmark matrix and environment metadata are in `benchmarks/results/f
 
 Repository: https://github.com/Abhishekjani2509/MiniRedis
 
-The release history contains 29 scheduled milestone commits. Run `python3 scripts/verify_history.py` to check exact messages, author/committer dates and the account-specific noreply email. This is a metadata check, separate from the test and benchmark checks above.
+The reorganized release history contains 146 commits covering the same completed project scope. Run `python3 scripts/verify_history.py` to check exact messages, author/committer dates and the account-specific noreply email. This is a metadata check, separate from the test and benchmark checks above.
 
 The local implementation briefs are excluded from Git and from all published commit trees. Public engineering documentation is sufficient to build and understand the server.
 
@@ -51,9 +51,9 @@ No persistence, replication, clustering, TLS/authentication, Redis collections o
 
 The two-minute overview, ten-minute walkthrough and 20 technical questions/answers are in interview_walkthrough.md.
 
-## Milestone commits
+## Original delivery checkpoints
 
-| # | Milestone | Commit message |
+| # | Milestone | Original checkpoint message |
 |---:|---|---|
 | 1 | M1 | build: initialize C++23 and CMake project |
 | 2 | M1 | ci: add Docker and Linux build workflow |

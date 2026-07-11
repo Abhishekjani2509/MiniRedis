@@ -35,7 +35,7 @@ Performance measurements and limitations: `docs/performance.md`.
 ## Delivery checks
 
 Target: https://github.com/Abhishekjani2509/MiniRedis (`main`, existing public visibility).
-The release history is specified as 29 commits; `python3 scripts/verify_history.py` verifies messages, dates and attribution.
+The reorganized release history contains 146 commits; `python3 scripts/verify_history.py` verifies messages, dates and attribution.
 The README CI badge and repository Actions page report hosted CI independently of local checks.
 Local `instructions.md` and the design PDF are ignored, excluded from Docker context and removed from every published commit tree.
 
@@ -44,3 +44,5 @@ Local `instructions.md` and the design PDF are ignored, excluded from Docker con
 Persistence, replication, authentication/TLS, RESP3, global byte quotas and native macOS networking are outside v1. Exact DBSIZE and FLUSHDB can block the event loop; short-run timing comparisons are noisy. See `docs/limitations.md` and `docs/design_decisions.md`.
 
 The initial full performance attempt exposed a TCP latency problem. Completed and interrupted diagnostic evidence is preserved separately from the successful final matrix; TCP_NODELAY fixed the exercised workload. Negative EXPIRE conversion overflow is covered by a final parity regression test.
+
+The existing delivery was reorganized into irregularly dated commits. This changes commit organization, not the amount of implemented work. Original milestone validation and benchmark evidence remain unchanged.
