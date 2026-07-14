@@ -35,7 +35,7 @@ Performance measurements and limitations: `docs/performance.md`.
 ## Delivery checks
 
 Target: https://github.com/Abhishekjani2509/MiniRedis (`main`, existing public visibility).
-The reorganized release history contains 146 commits; `python3 scripts/verify_history.py` verifies messages, dates and attribution.
+The reorganized release history contains 146 commits plus one README documentation update (147 total); `python3 scripts/verify_history.py` verifies messages, dates and attribution.
 The README CI badge and repository Actions page report hosted CI independently of local checks.
 Local `instructions.md` and the design PDF are ignored, excluded from Docker context and removed from every published commit tree.
 
@@ -46,3 +46,18 @@ Persistence, replication, authentication/TLS, RESP3, global byte quotas and nati
 The initial full performance attempt exposed a TCP latency problem. Completed and interrupted diagnostic evidence is preserved separately from the successful final matrix; TCP_NODELAY fixed the exercised workload. Negative EXPIRE conversion overflow is covered by a final parity regression test.
 
 The existing delivery was reorganized into irregularly dated commits. This changes commit organization, not the amount of implemented work. Original milestone validation and benchmark evidence remain unchanged.
+
+## README documentation update
+
+Expanded README.md with a full project overview, command reference, request-flow diagram, storage/TTL design, networking and failure behavior, resource defaults, test coverage, benchmark methodology/results, repository layout, and limitations. Content was checked against the complete private design brief, public design documents, implementation, and retained benchmark evidence. No server behavior or benchmark data changed.
+
+The user requested a follow-up documentation commit dated July 14, 2026. The history schedule includes that entry, and the verifier accepts the established May 4–July 20 window while continuing to require every exact scheduled timestamp, message, and author email.
+
+Executed checks for this update:
+
+- Linux development Docker target: Release configure/build succeeded; all 7 CTest groups passed.
+- The built server's `--help` output matched the documented flags and defaults.
+- All 35 README links resolved to local paths/anchors or existing project web destinations; local links and anchors were checked programmatically.
+- Markdown code fences were balanced; `git diff --check` passed.
+- History verifier Python syntax and the unchanged 146-commit history matched the schedule before the additional commit.
+- Both local planning files remained ignored. Existing measurements were reused; no benchmarks were rerun for this documentation change.

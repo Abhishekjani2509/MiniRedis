@@ -39,7 +39,7 @@ The final benchmark matrix and environment metadata are in `benchmarks/results/f
 
 Repository: https://github.com/Abhishekjani2509/MiniRedis
 
-The reorganized release history contains 146 commits covering the same completed project scope. Run `python3 scripts/verify_history.py` to check exact messages, author/committer dates and the account-specific noreply email. This is a metadata check, separate from the test and benchmark checks above.
+The reorganized release history contains 146 commits covering the completed project scope, followed by one documentation update (147 commits total). Run `python3 scripts/verify_history.py` to check exact messages, author/committer dates and the account-specific noreply email. This is a metadata check, separate from the test and benchmark checks above.
 
 The local implementation briefs are excluded from Git and from all published commit trees. Public engineering documentation is sufficient to build and understand the server.
 
