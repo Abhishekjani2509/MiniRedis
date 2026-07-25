@@ -1,0 +1,2 @@
+Runtime smoke passed: loopback port publishing, PING, binary SET/GET, EXPIRE, UID 65534.
+Temporary smoke container stopped and removed.

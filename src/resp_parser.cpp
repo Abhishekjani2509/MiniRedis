@@ -20,7 +20,10 @@ ParseResult RespParser::parse(std::string_view input) const {
     int state = length('*', 4096, argc);
     if (state < 0 || (state > 0 && argc == 0)) return ProtocolError{"invalid array length"};
     if (state == 0) return NeedMoreData{};
-    std::vector<std::string> args;
+    const auto args_begin=pos;
+    // Validate the complete frame before allocating or copying any arguments.
+    // Fragmented MSET requests can otherwise recopy large completed bulk strings
+    // every time a later argument arrives in another TCP fragment.
     for (uint64_t i = 0; i < argc; ++i) {
         uint64_t len = 0;
         state = length('$', max_frame_, len);
@@ -30,9 +33,18 @@ ParseResult RespParser::parse(std::string_view input) const {
             return ProtocolError{"frame exceeds input limit"};
         if (input.size()-pos < len+2) return NeedMoreData{};
         if (input.substr(pos+len, 2) != "\r\n") return ProtocolError{"invalid bulk terminator"};
-        args.emplace_back(input.substr(pos, len));
         pos += len+2;
     }
-    return Complete{std::move(args), pos};
+    const auto consumed=pos;
+    std::vector<std::string> args;
+    args.reserve(argc);
+    pos=args_begin;
+    for (uint64_t i=0;i<argc;++i) {
+        uint64_t len=0;
+        length('$', max_frame_, len); // Already validated against this immutable view.
+        args.emplace_back(input.substr(pos,len));
+        pos+=len+2;
+    }
+    return Complete{std::move(args), consumed};
 }
 }

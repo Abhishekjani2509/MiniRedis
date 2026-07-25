@@ -36,10 +36,19 @@ def benchmark(command,pid):
     return dict(rps=values[0],avg_ms=values[1],min_ms=values[2],p50_ms=values[3],p95_ms=values[4],p99_ms=values[5],max_ms=values[6],cpu_seconds=cpu1-cpu0,cpu_percent=(cpu1-cpu0)/elapsed*100,sampled_peak_rss_bytes=rss,wall_seconds=elapsed,stdout=raw,stderr=stderr)
 
 def run(a):
-    destination=Path(a.output); destination.mkdir(parents=True,exist_ok=True)
+    destination=Path(a.output)
+    if destination.exists() and any(destination.iterdir()):
+        raise ValueError("output directory is not empty; use a new path to preserve measurements")
+    binary=Path(a.binary).resolve()
+    binary_sha256=hashlib.sha256(binary.read_bytes()).hexdigest()
+    destination.mkdir(parents=True,exist_ok=True)
     source=hashlib.sha256()
     for f in sorted([*Path("src").glob("*.cpp"),*Path("include/miniredis").glob("*.hpp")]):source.update(f.read_bytes())
-    env={"platform":platform.platform(),"architecture":platform.machine(),"cpu_count":os.cpu_count(),"cpuinfo":Path("/proc/cpuinfo").read_text(),"memory":Path("/proc/meminfo").read_text(),"compiler":subprocess.check_output(["g++","--version"],text=True),"redis":subprocess.check_output(["redis-server","--version"],text=True),"benchmark":subprocess.check_output(["redis-benchmark","--version"],text=True),"compile_flags":"-O3 -DNDEBUG -std=c++23","containerized":Path("/.dockerenv").exists(),"source_sha256":source.hexdigest(),"settings":vars(a),"latency_note":"redis-benchmark pipeline latency semantics; samples within a pipeline are correlated","rss_note":"maximum process RSS sampled every 10 ms; not an exact allocation peak","cpu_note":"server user+system CPU delta; short runs have coarse clock-tick resolution"}
+    env={"platform":platform.platform(),"architecture":platform.machine(),"cpu_count":os.cpu_count(),"cpuinfo":Path("/proc/cpuinfo").read_text(),"memory":Path("/proc/meminfo").read_text(),"compiler":subprocess.check_output(["g++","--version"],text=True),"redis":subprocess.check_output(["redis-server","--version"],text=True),"benchmark":subprocess.check_output(["redis-benchmark","--version"],text=True),"compile_flags":"not inferred from executable; record build command separately","containerized":Path("/.dockerenv").exists(),"source_sha256":source.hexdigest(),"settings":vars(a),"latency_note":"redis-benchmark pipeline latency semantics; samples within a pipeline are correlated","rss_note":"maximum process RSS sampled every 10 ms; not an exact allocation peak","cpu_note":"server user+system CPU delta; short runs have coarse clock-tick resolution"}
+    # A custom --binary may not match the working tree or its Release flags.
+    env["source_sha256_note"]="working-tree source digest; not proof of the supplied binary's source"
+    env["binary_sha256"]=binary_sha256
+    env["binary_path"]=str(binary)
     (destination/"environment.json").write_text(json.dumps(env,indent=2))
     configs=list(itertools.product([1,10,50,100],[0,16,64,1024],[1,16,64])) if a.matrix=="full" else [(1,1024,64)] if a.matrix=="latency" else [(1,64,1),(50,64,1),(50,64,16),(100,1024,64)]
     output=(destination/"runs.jsonl").open("w")
@@ -84,5 +93,5 @@ def run(a):
 if __name__=="__main__":
     p=argparse.ArgumentParser();p.add_argument("--binary",default="build/release/miniredis-server");p.add_argument("--output",default="benchmarks/results/final");p.add_argument("--matrix",choices=["full","quick","latency"],default="full");p.add_argument("--requests",type=int,default=10000);p.add_argument("--keys",type=int,default=1000);p.add_argument("--repetitions",type=int,default=5)
     a=p.parse_args()
-    if a.requests<1 or a.keys<1 or a.repetitions<5:p.error("positive request/key counts and at least five repetitions required")
+    if a.requests<1 or not 1<=a.keys<=100000 or a.repetitions<5:p.error("positive requests, 1–100000 keys, and at least five repetitions required")
     run(a)

@@ -1,0 +1,87 @@
+-- The CXX compiler identification is GNU 13.3.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (0.2s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspace/build/audit/no-tests
+[1/13] Building CXX object CMakeFiles/miniredis_core.dir/src/version.cpp.o
+[2/13] Building CXX object CMakeFiles/miniredis_core.dir/src/socket.cpp.o
+[3/13] Building CXX object CMakeFiles/miniredis_core.dir/src/config.cpp.o
+[4/13] Building CXX object CMakeFiles/miniredis_core.dir/src/resp_parser.cpp.o
+[5/13] Building CXX object CMakeFiles/miniredis_core.dir/src/resp_encoder.cpp.o
+[6/13] Building CXX object CMakeFiles/miniredis-allocation-probe.dir/benchmarks/allocation_probe.cpp.o
+[7/13] Building CXX object CMakeFiles/miniredis-server.dir/src/main.cpp.o
+[8/13] Building CXX object CMakeFiles/miniredis_core.dir/src/database.cpp.o
+[9/13] Building CXX object CMakeFiles/miniredis_core.dir/src/command_dispatcher.cpp.o
+[10/13] Building CXX object CMakeFiles/miniredis_core.dir/src/event_loop.cpp.o
+[11/13] Linking CXX static library libminiredis_core.a
+[12/13] Linking CXX executable miniredis-allocation-probe
+[13/13] Linking CXX executable miniredis-server
+miniredis-server [--bind 127.0.0.1] [--port 6380] [--max-clients 10000] [--max-input-bytes 1048576] [--max-output-bytes 4194304] [--log-level info|debug|warn|error] [--allow-external-bind] [--help]
+Running main() from ./googletest/src/gtest_main.cc
+[==========] Running 20 tests from 6 test suites.
+[----------] Global test environment set-up.
+[----------] 1 test from Build
+[ RUN      ] Build.Version
+[       OK ] Build.Version (0 ms)
+[----------] 1 test from Build (0 ms total)
+
+[----------] 2 tests from Storage
+[ RUN      ] Storage.MissingOverwriteDelete
+[       OK ] Storage.MissingOverwriteDelete (0 ms)
+[ RUN      ] Storage.BinaryAndEmptyStrings
+[       OK ] Storage.BinaryAndEmptyStrings (0 ms)
+[----------] 2 tests from Storage (0 ms total)
+
+[----------] 3 tests from Network
+[ RUN      ] Network.SocketMoveClosesExactlyOnce
+[       OK ] Network.SocketMoveClosesExactlyOnce (0 ms)
+[ RUN      ] Network.ListenerNonblockingAndCloseOnExec
+[       OK ] Network.ListenerNonblockingAndCloseOnExec (0 ms)
+[ RUN      ] Network.BuffersPreserveSuffixAndBounds
+[       OK ] Network.BuffersPreserveSuffixAndBounds (0 ms)
+[----------] 3 tests from Network (0 ms total)
+
+[----------] 6 tests from Resp
+[ RUN      ] Resp.EveryPrefixAndBinaryPayload
+[       OK ] Resp.EveryPrefixAndBinaryPayload (0 ms)
+[ RUN      ] Resp.RejectsMalformedAndOversizedInput
+[       OK ] Resp.RejectsMalformedAndOversizedInput (0 ms)
+[ RUN      ] Resp.ExactReplyBytesAndOutputLimit
+[       OK ] Resp.ExactReplyBytesAndOutputLimit (0 ms)
+[ RUN      ] Resp.DeterministicMalformedCorpus
+[       OK ] Resp.DeterministicMalformedCorpus (7 ms)
+[ RUN      ] Resp.RejectsNoncanonicalLengthFields
+[       OK ] Resp.RejectsNoncanonicalLengthFields (0 ms)
+[ RUN      ] Resp.FragmentedMultiBulkOwnsResultsAndPreservesPipelineBoundary
+[       OK ] Resp.FragmentedMultiBulkOwnsResultsAndPreservesPipelineBoundary (0 ms)
+[----------] 6 tests from Resp (7 ms total)
+
+[----------] 4 tests from Commands
+[ RUN      ] Commands.IntegerOverflowPreservesValue
+[       OK ] Commands.IntegerOverflowPreservesValue (0 ms)
+[ RUN      ] Commands.ArityAndOptionsDoNotMutate
+[       OK ] Commands.ArityAndOptionsDoNotMutate (0 ms)
+[ RUN      ] Commands.KeyLimitRejectsWholeMset
+[       OK ] Commands.KeyLimitRejectsWholeMset (0 ms)
+[ RUN      ] Commands.MgetUsesExactEncodedReplyLimit
+[       OK ] Commands.MgetUsesExactEncodedReplyLimit (0 ms)
+[----------] 4 tests from Commands (0 ms total)
+
+[----------] 4 tests from Expiration
+[ RUN      ] Expiration.BoundariesAndOverwriteRules
+[       OK ] Expiration.BoundariesAndOverwriteRules (0 ms)
+[ RUN      ] Expiration.BoundedCleanupAndIndexMemory
+[       OK ] Expiration.BoundedCleanupAndIndexMemory (0 ms)
+[ RUN      ] Expiration.EveryReadAndMutationTreatsExpiredAsMissing
+[       OK ] Expiration.EveryReadAndMutationTreatsExpiredAsMissing (0 ms)
+[ RUN      ] Expiration.OverwriteAtCapacityRemovesOnlyItsExpiry
+[       OK ] Expiration.OverwriteAtCapacityRemovesOnlyItsExpiry (0 ms)
+[----------] 4 tests from Expiration (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 20 tests from 6 test suites ran. (8 ms total)
+[  PASSED  ] 20 tests.

@@ -1,0 +1,12 @@
+{
+  "host_model": "Mac16,12",
+  "host_memory_bytes": 17179869184,
+  "release_flags": "-O3 -DNDEBUG -std=c++23 -Wall -Wextra -Wpedantic",
+  "build_command": "cmake --preset release && cmake --build --preset release",
+  "before_source_commit": "8b80b59fd72ce538012db268a60e6dface32aaa2",
+  "original_core_probe_source_commit": "56e03dc6e96687236ce0eb09589f0a686ec8248a",
+  "core_build_command": "g++ -std=c++23 -O3 -DNDEBUG -Wall -Wextra -Wpedantic -Iinclude benchmarks/core_probe.cpp src/database.cpp src/resp_parser.cpp -o build/audit/core-VARIANT",
+  "method": "No project builds or test workloads were run during network measurements. Shared host; no CPU pinning. Initial before/after batches followed by reversed-order after/before batches because unpipelined results declined.",
+  "original_full_matrix": "benchmarks/results/final is unchanged historical evidence, not measurements of the audited source.",
+  "after_source_sha256": "97c338d63559a87c82f0d5331293ec1072f1798658f534efbed9ab4e2f541ab9"
+}

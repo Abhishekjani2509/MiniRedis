@@ -1,0 +1,74 @@
+[
+  {
+    "variant": "after",
+    "workload": "get",
+    "repetitions": 14,
+    "median_ns_per_operation": 17.1069775,
+    "min_ns_per_operation": 14.84271,
+    "max_ns_per_operation": 19.145625,
+    "allocations_per_operation": 1.0
+  },
+  {
+    "variant": "after",
+    "workload": "parse_complete",
+    "repetitions": 14,
+    "median_ns_per_operation": 55.88104,
+    "min_ns_per_operation": 55.10625,
+    "max_ns_per_operation": 56.3175,
+    "allocations_per_operation": 3.0
+  },
+  {
+    "variant": "after",
+    "workload": "parse_fragmented",
+    "repetitions": 14,
+    "median_ns_per_operation": 10043.2085,
+    "min_ns_per_operation": 9712.542,
+    "max_ns_per_operation": 10153.542,
+    "allocations_per_operation": 10.0
+  },
+  {
+    "variant": "after",
+    "workload": "set_overwrite",
+    "repetitions": 14,
+    "median_ns_per_operation": 23.5296875,
+    "min_ns_per_operation": 21.558955,
+    "max_ns_per_operation": 26.56604,
+    "allocations_per_operation": 2.0
+  },
+  {
+    "variant": "before",
+    "workload": "get",
+    "repetitions": 14,
+    "median_ns_per_operation": 15.085519999999999,
+    "min_ns_per_operation": 15.025,
+    "max_ns_per_operation": 16.272915,
+    "allocations_per_operation": 1.0
+  },
+  {
+    "variant": "before",
+    "workload": "parse_complete",
+    "repetitions": 14,
+    "median_ns_per_operation": 60.18,
+    "min_ns_per_operation": 57.83375,
+    "max_ns_per_operation": 62.18875,
+    "allocations_per_operation": 5.0
+  },
+  {
+    "variant": "before",
+    "workload": "parse_fragmented",
+    "repetitions": 14,
+    "median_ns_per_operation": 23225.104,
+    "min_ns_per_operation": 22755.625,
+    "max_ns_per_operation": 23615.0,
+    "allocations_per_operation": 911.0
+  },
+  {
+    "variant": "before",
+    "workload": "set_overwrite",
+    "repetitions": 14,
+    "median_ns_per_operation": 53.7835425,
+    "min_ns_per_operation": 52.295,
+    "max_ns_per_operation": 56.83333,
+    "allocations_per_operation": 3.0
+  }
+]

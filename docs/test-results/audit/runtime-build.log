@@ -1,0 +1,112 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 713B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/ubuntu:24.04
+#2 DONE 1.2s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 129B done
+#3 DONE 0.0s
+
+#4 [dev 1/3] FROM docker.io/library/ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391
+#4 resolve docker.io/library/ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 447.38kB 0.0s done
+#5 DONE 0.0s
+
+#6 [dev 2/3] RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends g++ cmake ninja-build libgtest-dev python3 redis-server redis-tools procps time ca-certificates && rm -rf /var/lib/apt/lists/*
+#6 CACHED
+
+#7 [dev 3/3] WORKDIR /workspace
+#7 CACHED
+
+#8 [builder 1/2] COPY . .
+#8 DONE 0.0s
+
+#9 [builder 2/2] RUN cmake --preset release && cmake --build --preset release && ctest --preset release
+#9 0.265 Preset CMake variables:
+#9 0.265 
+#9 0.265   CMAKE_BUILD_TYPE="Release"
+#9 0.265 
+#9 0.265 -- The CXX compiler identification is GNU 13.3.0
+#9 0.275 -- Detecting CXX compiler ABI info
+#9 0.309 -- Detecting CXX compiler ABI info - done
+#9 0.313 -- Check for working CXX compiler: /usr/bin/c++ - skipped
+#9 0.314 -- Detecting CXX compile features
+#9 0.314 -- Detecting CXX compile features - done
+#9 0.320 -- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+#9 0.357 -- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+#9 0.358 -- Found Threads: TRUE  
+#9 0.432 -- Found Python3: /usr/bin/python3 (found version "3.12.3") found components: Interpreter 
+#9 0.432 -- Configuring done (0.3s)
+#9 0.436 -- Generating done (0.0s)
+#9 0.437 -- Build files have been written to: /workspace/build/release
+#9 0.595 [1/22] Building CXX object CMakeFiles/miniredis_core.dir/src/version.cpp.o
+#9 0.954 [2/22] Building CXX object CMakeFiles/miniredis_core.dir/src/config.cpp.o
+#9 1.038 [3/22] Building CXX object CMakeFiles/miniredis_core.dir/src/socket.cpp.o
+#9 1.103 [4/22] Building CXX object CMakeFiles/miniredis_core.dir/src/resp_parser.cpp.o
+#9 1.138 [5/22] Building CXX object CMakeFiles/miniredis_core.dir/src/resp_encoder.cpp.o
+#9 1.988 [6/22] Building CXX object CMakeFiles/miniredis-allocation-probe.dir/benchmarks/allocation_probe.cpp.o
+#9 2.544 [7/22] Building CXX object CMakeFiles/miniredis-server.dir/src/main.cpp.o
+#9 2.625 [8/22] Building CXX object CMakeFiles/miniredis_tests.dir/tests/smoke_test.cpp.o
+#9 2.800 [9/22] Building CXX object CMakeFiles/miniredis_core.dir/src/database.cpp.o
+#9 2.940 [10/22] Building CXX object CMakeFiles/miniredis_core.dir/src/command_dispatcher.cpp.o
+#9 2.957 [11/22] Building CXX object CMakeFiles/miniredis-command-driver.dir/tests/command_driver.cpp.o
+#9 3.046 [12/22] Building CXX object CMakeFiles/miniredis_tests.dir/tests/networking_test.cpp.o
+#9 3.298 [13/22] Building CXX object CMakeFiles/miniredis_core.dir/src/event_loop.cpp.o
+#9 3.349 [14/22] Linking CXX static library libminiredis_core.a
+#9 3.437 [15/22] Building CXX object CMakeFiles/miniredis_tests.dir/tests/database_test.cpp.o
+#9 3.443 [16/22] Linking CXX executable miniredis-server
+#9 3.443 [17/22] Linking CXX executable miniredis-allocation-probe
+#9 3.443 [18/22] Linking CXX executable miniredis-command-driver
+#9 3.881 [19/22] Building CXX object CMakeFiles/miniredis_tests.dir/tests/expiration_test.cpp.o
+#9 4.035 [20/22] Building CXX object CMakeFiles/miniredis_tests.dir/tests/command_test.cpp.o
+#9 4.235 [21/22] Building CXX object CMakeFiles/miniredis_tests.dir/tests/resp_parser_test.cpp.o
+#9 4.270 [22/22] Linking CXX executable miniredis_tests
+#9 4.287 Test project /workspace/build/release
+#9 4.288     Start 1: differential
+#9 4.475 1/9 Test #1: differential .....................   Passed    0.19 sec
+#9 4.475     Start 2: networking
+#9 4.561 2/9 Test #2: networking .......................   Passed    0.09 sec
+#9 4.561     Start 3: pipeline
+#9 4.612 3/9 Test #3: pipeline .........................   Passed    0.05 sec
+#9 4.612     Start 4: cli_compatibility
+#9 4.642 4/9 Test #4: cli_compatibility ................   Passed    0.03 sec
+#9 4.642     Start 5: safety
+#9 4.660 5/9 Test #5: safety ...........................   Passed    0.02 sec
+#9 4.660     Start 6: edge_cases
+#9 4.742 6/9 Test #6: edge_cases .......................   Passed    0.08 sec
+#9 4.742     Start 7: lifecycle
+#9 5.328 7/9 Test #7: lifecycle ........................   Passed    0.59 sec
+#9 5.328     Start 8: benchmark_contract
+#9 5.480 8/9 Test #8: benchmark_contract ...............   Passed    0.15 sec
+#9 5.480     Start 9: unit
+#9 5.483 9/9 Test #9: unit .............................   Passed    0.00 sec
+#9 5.483 
+#9 5.483 100% tests passed, 0 tests failed out of 9
+#9 5.483 
+#9 5.483 Total Test time (real) =   1.20 sec
+#9 DONE 5.5s
+
+#10 [runtime 2/3] RUN apt-get update && apt-get install -y --no-install-recommends libstdc++6 && rm -rf /var/lib/apt/lists/*
+#10 CACHED
+
+#11 [runtime 3/3] COPY --from=builder /workspace/build/release/miniredis-server /usr/local/bin/miniredis-server
+#11 DONE 0.0s
+
+#12 exporting to image
+#12 exporting layers 0.1s done
+#12 exporting manifest sha256:88bdb5e40e1b1902d1ac3d973b92ff07edf933b0460b6e51c527c97501086ad2 done
+#12 exporting config sha256:9d7d0b7d71999d9d124e401a310b70110002a4059461f76055ac1203eea89b1c done
+#12 exporting attestation manifest sha256:60faf8ac195e48fa49994ce5723005074adf521b23eb3287b51765d027d20108 done
+#12 exporting manifest list sha256:5a98814c272a85d6a32c9d618fd8504e45a7b8b920afcfe6538f5fd89ccb268c done
+#12 naming to docker.io/library/miniredis-audit:latest done
+#12 unpacking to docker.io/library/miniredis-audit:latest 0.0s done
+#12 DONE 0.1s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/txpyyz2zfpnasx8361flen3vv

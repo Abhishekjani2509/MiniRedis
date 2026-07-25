@@ -1,0 +1,14 @@
+{
+  "platform": "Linux-6.10.14-linuxkit-aarch64-with-glibc2.39",
+  "binaries": {
+    "before": {
+      "path": "/workspace/build/audit/core-before",
+      "sha256": "5d9959a09a3726c90e0ac7826dc4562d6e8d3ff773983b1f491647cf24057215"
+    },
+    "after": {
+      "path": "/workspace/build/audit/core-after",
+      "sha256": "558495cb4fcb48256f6c8b982896f34625e57588e75bc4caa8e64fd8c070204d"
+    }
+  },
+  "method": "two batches of seven repetitions per variant; reverse execution order in second batch; counted scalar operator new calls, not process RSS"
+}

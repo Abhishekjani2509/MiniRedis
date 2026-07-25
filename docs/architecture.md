@@ -21,7 +21,7 @@ flowchart LR
 1. Accept at most 64 connections in one listener turn. Each accepted socket is nonblocking and close-on-exec, with TCP_NODELAY to avoid delayed small replies during budgeted pipeline processing.
 2. Store the socket in a connection object owned by the event loop. The epoll event carries a monotonically increasing connection ID, so a reused file descriptor cannot accidentally address an old connection.
 3. Read at most 64 KiB per readiness event into a capped input buffer. TCP boundaries do not define command boundaries.
-4. Parse one complete array of bulk strings. An incomplete frame leaves its bytes in the buffer. Complete arguments own their bytes and survive buffer compaction.
+4. Parse one complete array of bulk strings. An incomplete frame leaves its bytes in the buffer. Argument strings are allocated only after the entire frame validates. Complete arguments own their bytes and survive buffer compaction.
 5. Validate command arity and supported options before mutation. All commands execute on the same event-loop thread.
 6. Encode a RESP2 reply into the available output budget. Preserve response order and retain the unsent suffix after a partial send.
 7. Run at most 64 commands for one client before yielding. If complete commands remain in user-space buffers, place the connection on a runnable queue even when the kernel has no new readable bytes.

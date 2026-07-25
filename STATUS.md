@@ -77,3 +77,14 @@ Both new unit regressions failed on the original implementation before the fixes
 DBSIZE/FLUSHDB remain deliberate synchronous administrative operations. The expiry index retains owned key copies and one record per expiring key; no ownership redesign or multithreading was introduced. New audit commits use the user's requested July 25 metadata date, extending the earlier schedule; existing commits are unchanged. Publishing and GitHub metadata edits remain pending user approval.
 
 Evidence: `docs/test-results/audit/` (baseline, failing regressions, corrected suites, and lifecycle runs).
+
+
+## Final engineering audit: measured improvements
+
+Kept two measured changes: SET replaces an existing value in its current map node, and RESP validates complete framing before allocating/copying arguments. Added overwrite-at-capacity/expiry-index and fragmented multi-bulk ownership/boundary regressions. Public interfaces and expiry-index key ownership remain intact.
+
+Isolated probes (14 repetitions per variant, reversed order in a second batch): SET overwrite median 53.78 → 23.53 ns, allocations 3 → 2; fragmented MSET median 23.23 → 10.04 microseconds per assembled request, allocations 911 → 10. The unchanged GET control's timing varies and is retained. Fresh network comparisons include 480 measured runs, five repetitions per pass and two passes in reversed code-variant order. Selected pipelined SET medians improve 37.9% and 9.5%; one unpipelined SET case declines 1.3%. No universal improvement is claimed. All results/ranges are in `benchmarks/results/audit/` and `docs/engineering_audit.md`.
+
+The benchmark harness now refuses to overwrite existing evidence, records executable hashes independently from working-tree source, avoids guessing custom-binary compiler flags, and rejects keyspaces above supported capacity. A CTest regression checks preservation and bounds. Verified all 480 raw records and all 16 MiniRedis server shutdown logs; no protocol-error or output-limit disconnect counters were reported. Both baseline passes used the same saved executable, both optimized passes used the same tested Release executable, and the optimized source digest matches the working tree.
+
+Validation after these changes: all nine CTest groups passed in Debug, Release and ASan/UBSan; 20 unit cases and 44 exact Redis comparisons passed. Leak detection and halt-on-UB were enabled. A clean Docker runtime build passed all nine Release groups; a separate `BUILD_TESTING=OFF` build succeeded. Runtime smoke verified loopback port publishing, binary SET/GET, EXPIRE and UID 65534, then removed the temporary container. No compiler warnings were found in retained build logs. Python syntax and whitespace checks passed. Hosted CI has not run for these local commits.

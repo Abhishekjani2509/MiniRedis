@@ -1,0 +1,192 @@
+[
+  {
+    "variant": "after",
+    "workload": "get",
+    "repetitions": 14,
+    "median_ns_per_operation": 17.1069775,
+    "min_ns_per_operation": 14.84271,
+    "max_ns_per_operation": 19.145625,
+    "allocations_per_operation": 1.0
+  },
+  {
+    "variant": "after",
+    "workload": "parse_complete",
+    "repetitions": 14,
+    "median_ns_per_operation": 55.88104,
+    "min_ns_per_operation": 55.10625,
+    "max_ns_per_operation": 56.3175,
+    "allocations_per_operation": 3.0
+  },
+  {
+    "variant": "after",
+    "workload": "parse_fragmented",
+    "repetitions": 14,
+    "median_ns_per_operation": 10043.2085,
+    "min_ns_per_operation": 9712.542,
+    "max_ns_per_operation": 10153.542,
+    "allocations_per_operation": 10.0
+  },
+  {
+    "variant": "after",
+    "workload": "set_overwrite",
+    "repetitions": 14,
+    "median_ns_per_operation": 23.5296875,
+    "min_ns_per_operation": 21.558955,
+    "max_ns_per_operation": 26.56604,
+    "allocations_per_operation": 2.0
+  },
+  {
+    "variant": "before",
+    "workload": "get",
+    "repetitions": 14,
+    "median_ns_per_operation": 15.085519999999999,
+    "min_ns_per_operation": 15.025,
+    "max_ns_per_operation": 16.272915,
+    "allocations_per_operation": 1.0
+  },
+  {
+    "variant": "before",
+    "workload": "parse_complete",
+    "repetitions": 14,
+    "median_ns_per_operation": 60.18,
+    "min_ns_per_operation": 57.83375,
+    "max_ns_per_operation": 62.18875,
+    "allocations_per_operation": 5.0
+  },
+  {
+    "variant": "before",
+    "workload": "parse_fragmented",
+    "repetitions": 14,
+    "median_ns_per_operation": 23225.104,
+    "min_ns_per_operation": 22755.625,
+    "max_ns_per_operation": 23615.0,
+    "allocations_per_operation": 911.0
+  },
+  {
+    "variant": "before",
+    "workload": "set_overwrite",
+    "repetitions": 14,
+    "median_ns_per_operation": 53.7835425,
+    "min_ns_per_operation": 52.295,
+    "max_ns_per_operation": 56.83333,
+    "allocations_per_operation": 3.0
+  }
+]
+Preset CMake variables:
+
+  CMAKE_BUILD_TYPE="Debug"
+
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspace/build/debug
+[1/9] Building CXX object CMakeFiles/miniredis_core.dir/src/resp_parser.cpp.o
+[2/9] Building CXX object CMakeFiles/miniredis_core.dir/src/database.cpp.o
+[3/9] Linking CXX static library libminiredis_core.a
+[4/9] Linking CXX executable miniredis-allocation-probe
+[5/9] Linking CXX executable miniredis-command-driver
+[6/9] Building CXX object CMakeFiles/miniredis_tests.dir/tests/resp_parser_test.cpp.o
+[7/9] Linking CXX executable miniredis-server
+[8/9] Building CXX object CMakeFiles/miniredis_tests.dir/tests/expiration_test.cpp.o
+[9/9] Linking CXX executable miniredis_tests
+Test project /workspace/build/debug
+    Start 1: differential
+1/9 Test #1: differential .....................   Passed    0.17 sec
+    Start 2: networking
+2/9 Test #2: networking .......................   Passed    0.08 sec
+    Start 3: pipeline
+3/9 Test #3: pipeline .........................   Passed    0.06 sec
+    Start 4: cli_compatibility
+4/9 Test #4: cli_compatibility ................   Passed    0.04 sec
+    Start 5: safety
+5/9 Test #5: safety ...........................   Passed    0.03 sec
+    Start 6: edge_cases
+6/9 Test #6: edge_cases .......................   Passed    0.06 sec
+    Start 7: lifecycle
+7/9 Test #7: lifecycle ........................   Passed    0.64 sec
+    Start 8: benchmark_contract
+8/9 Test #8: benchmark_contract ...............   Passed    0.06 sec
+    Start 9: unit
+9/9 Test #9: unit .............................   Passed    0.01 sec
+
+100% tests passed, 0 tests failed out of 9
+
+Total Test time (real) =   1.15 sec
+Preset CMake variables:
+
+  CMAKE_BUILD_TYPE="Release"
+
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspace/build/release
+[1/9] Building CXX object CMakeFiles/miniredis_core.dir/src/resp_parser.cpp.o
+[2/9] Building CXX object CMakeFiles/miniredis_core.dir/src/database.cpp.o
+[3/9] Linking CXX static library libminiredis_core.a
+[4/9] Linking CXX executable miniredis-allocation-probe
+[5/9] Linking CXX executable miniredis-server
+[6/9] Linking CXX executable miniredis-command-driver
+[7/9] Building CXX object CMakeFiles/miniredis_tests.dir/tests/expiration_test.cpp.o
+[8/9] Building CXX object CMakeFiles/miniredis_tests.dir/tests/resp_parser_test.cpp.o
+[9/9] Linking CXX executable miniredis_tests
+Test project /workspace/build/release
+    Start 1: differential
+1/9 Test #1: differential .....................   Passed    0.17 sec
+    Start 2: networking
+2/9 Test #2: networking .......................   Passed    0.09 sec
+    Start 3: pipeline
+3/9 Test #3: pipeline .........................   Passed    0.06 sec
+    Start 4: cli_compatibility
+4/9 Test #4: cli_compatibility ................   Passed    0.04 sec
+    Start 5: safety
+5/9 Test #5: safety ...........................   Passed    0.02 sec
+    Start 6: edge_cases
+6/9 Test #6: edge_cases .......................   Passed    0.06 sec
+    Start 7: lifecycle
+7/9 Test #7: lifecycle ........................   Passed    0.59 sec
+    Start 8: benchmark_contract
+8/9 Test #8: benchmark_contract ...............   Passed    0.05 sec
+    Start 9: unit
+9/9 Test #9: unit .............................   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 9
+
+Total Test time (real) =   1.09 sec
+Preset CMake variables:
+
+  CMAKE_BUILD_TYPE="Debug"
+  MINIREDIS_SANITIZERS="ON"
+
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspace/build/sanitize
+[1/9] Building CXX object CMakeFiles/miniredis_core.dir/src/resp_parser.cpp.o
+[2/9] Building CXX object CMakeFiles/miniredis_core.dir/src/database.cpp.o
+[3/9] Linking CXX static library libminiredis_core.a
+[4/9] Building CXX object CMakeFiles/miniredis_tests.dir/tests/resp_parser_test.cpp.o
+[5/9] Linking CXX executable miniredis-allocation-probe
+[6/9] Linking CXX executable miniredis-command-driver
+[7/9] Linking CXX executable miniredis-server
+[8/9] Building CXX object CMakeFiles/miniredis_tests.dir/tests/expiration_test.cpp.o
+[9/9] Linking CXX executable miniredis_tests
+Test project /workspace/build/sanitize
+    Start 1: differential
+1/9 Test #1: differential .....................   Passed    0.18 sec
+    Start 2: networking
+2/9 Test #2: networking .......................   Passed    0.25 sec
+    Start 3: pipeline
+3/9 Test #3: pipeline .........................   Passed    0.31 sec
+    Start 4: cli_compatibility
+4/9 Test #4: cli_compatibility ................   Passed    0.04 sec
+    Start 5: safety
+5/9 Test #5: safety ...........................   Passed    0.03 sec
+    Start 6: edge_cases
+6/9 Test #6: edge_cases .......................   Passed    0.10 sec
+    Start 7: lifecycle
+7/9 Test #7: lifecycle ........................   Passed   25.37 sec
+    Start 8: benchmark_contract
+8/9 Test #8: benchmark_contract ...............   Passed    0.06 sec
+    Start 9: unit
+9/9 Test #9: unit .............................   Passed    2.13 sec
+
+100% tests passed, 0 tests failed out of 9
+
+Total Test time (real) =  28.48 sec

@@ -46,3 +46,24 @@ TEST(Resp, RejectsNoncanonicalLengthFields) {
     }
     EXPECT_TRUE(std::holds_alternative<Complete>(parser.parse("*1\r\n$0\r\n\r\n")));
 }
+
+TEST(Resp, FragmentedMultiBulkOwnsResultsAndPreservesPipelineBoundary) {
+    std::vector<std::string> expected{"MSET","binary",std::string("a\0b\r\n",5),"large",std::string(4096,'x')};
+    std::string frame="*"+std::to_string(expected.size())+"\r\n";
+    for (const auto& arg:expected) frame+="$"+std::to_string(arg.size())+"\r\n"+arg+"\r\n";
+    RespParser parser(frame.size());
+    for (std::size_t size=0;size<frame.size();size+=17)
+        ASSERT_TRUE(std::holds_alternative<NeedMoreData>(parser.parse(std::string_view(frame).substr(0,size)))) << size;
+    for (std::size_t size=frame.size()-3;size<frame.size();++size)
+        ASSERT_TRUE(std::holds_alternative<NeedMoreData>(parser.parse(std::string_view(frame).substr(0,size))));
+    const auto size=frame.size();
+    auto result=parser.parse(frame+"*1\r\n$4\r\nPING\r\n");
+    ASSERT_TRUE(std::holds_alternative<Complete>(result));
+    frame.assign(size,'z'); // Returned strings must not alias the input.
+    EXPECT_EQ(std::get<Complete>(result).args,expected);
+    EXPECT_EQ(std::get<Complete>(result).bytes_consumed,size);
+    RespParser too_small(size-1);
+    std::string original="*5\r\n$4\r\nMSET\r\n$6\r\nbinary\r\n$5\r\n";
+    original.append("a\0b\r\n",5); original+="\r\n$5\r\nlarge\r\n$4096\r\n"+std::string(4096,'x')+"\r\n";
+    EXPECT_TRUE(std::holds_alternative<ProtocolError>(too_small.parse(original)));
+}

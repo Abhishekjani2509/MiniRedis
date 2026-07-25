@@ -6,8 +6,13 @@ namespace miniredis {
 bool Database::set(std::string key, std::string value) {
     auto it=findLive(key);
     if (it==store_.end() && store_.size()>=max_keys_) return false;
-    if (it!=store_.end()) erase(it);
-    store_.insert_or_assign(std::move(key), Entry{std::move(value), std::nullopt});
+    if (it!=store_.end()) {
+        if (it->second.expiry) expiry_.erase(*it->second.expiry);
+        it->second.expiry.reset();
+        it->second.value=std::move(value);
+    } else {
+        store_.emplace(std::move(key), Entry{std::move(value), std::nullopt});
+    }
     return true;
 }
 std::optional<std::string> Database::get(std::string_view key) {

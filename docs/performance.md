@@ -2,7 +2,7 @@
 
 ## Environment and method
 
-The complete final matrix contains **1,440 measured repetitions**: 48 combinations of client count (1/10/50/100), value size (0/16/64/1024 bytes) and pipeline depth (1/16/64), multiplied by three workloads, two servers and five repetitions. Each repetition requests 100,000 operations after a 2,000-operation warmup. Pipelining may round the number of completed operations up to a full batch.
+The original release matrix, before the final-audit optimizations, contains **1,440 measured repetitions**: 48 combinations of client count (1/10/50/100), value size (0/16/64/1024 bytes) and pipeline depth (1/16/64), multiplied by three workloads, two servers and five repetitions. Each repetition requests 100,000 operations after a 2,000-operation warmup. Pipelining may round the number of completed operations up to a full batch.
 
 Workloads are SET, GET against a fully verified 1,000-key preload, and GET misses in a separate key namespace. Redis AOF and RDB persistence are disabled. Servers run sequentially in the same Linux ARM64 Docker environment, alternating engine order by configuration. Both receive the same client count, payload and pipeline settings.
 
@@ -67,3 +67,10 @@ cmake --preset release && cmake --build --preset release
 sh benchmarks/run_benchmark.sh --matrix full --requests 100000 --output benchmarks/results/reproduction
 python3 benchmarks/compare_results.py benchmarks/results/reproduction
 ```
+
+
+## Final-audit comparison
+
+The [engineering audit](engineering_audit.md) adds 480 fresh network measurements over four representative configurations, with before/after and reversed-order passes, plus isolated allocation/timing probes. In the clearest selected case (50 clients, 64-byte SET values, pipeline depth 16), median throughput increased from 2.50M to 3.45M req/s (+37.9%). Other cases include overlapping ranges and a 1.3% median regression; no universal speedup is claimed. The full original 1,440-run matrix above remains historical evidence and was not rerun on the optimized source.
+
+SET overwrite allocations fell from three to two per probe operation. The fragmented MSET probe fell from 911 to 10 allocations per assembled request and from 23.23 to 10.04 microseconds by median. The parser still repeats header validation across fragments. See the audit for exact workload definitions, all results (including controls), and raw data paths.
