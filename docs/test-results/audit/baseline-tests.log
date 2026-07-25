@@ -1,0 +1,82 @@
+Preset CMake variables:
+
+  CMAKE_BUILD_TYPE="Debug"
+
+-- Configuring done (0.1s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspace/build/debug
+ninja: no work to do.
+Test project /workspace/build/debug
+    Start 1: differential
+1/7 Test #1: differential .....................   Passed    0.20 sec
+    Start 2: networking
+2/7 Test #2: networking .......................   Passed    0.09 sec
+    Start 3: pipeline
+3/7 Test #3: pipeline .........................   Passed    0.04 sec
+    Start 4: cli_compatibility
+4/7 Test #4: cli_compatibility ................   Passed    0.04 sec
+    Start 5: safety
+5/7 Test #5: safety ...........................   Passed    0.03 sec
+    Start 6: edge_cases
+6/7 Test #6: edge_cases .......................   Passed    0.04 sec
+    Start 7: unit
+7/7 Test #7: unit .............................   Passed    0.01 sec
+
+100% tests passed, 0 tests failed out of 7
+
+Total Test time (real) =   0.45 sec
+Preset CMake variables:
+
+  CMAKE_BUILD_TYPE="Release"
+
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspace/build/release
+ninja: no work to do.
+Test project /workspace/build/release
+    Start 1: differential
+1/7 Test #1: differential .....................   Passed    0.18 sec
+    Start 2: networking
+2/7 Test #2: networking .......................   Passed    0.08 sec
+    Start 3: pipeline
+3/7 Test #3: pipeline .........................   Passed    0.03 sec
+    Start 4: cli_compatibility
+4/7 Test #4: cli_compatibility ................   Passed    0.04 sec
+    Start 5: safety
+5/7 Test #5: safety ...........................   Passed    0.03 sec
+    Start 6: edge_cases
+6/7 Test #6: edge_cases .......................   Passed    0.04 sec
+    Start 7: unit
+7/7 Test #7: unit .............................   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 7
+
+Total Test time (real) =   0.40 sec
+Preset CMake variables:
+
+  CMAKE_BUILD_TYPE="Debug"
+  MINIREDIS_SANITIZERS="ON"
+
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspace/build/sanitize
+ninja: no work to do.
+Test project /workspace/build/sanitize
+    Start 1: differential
+1/7 Test #1: differential .....................   Passed    0.13 sec
+    Start 2: networking
+2/7 Test #2: networking .......................   Passed    0.26 sec
+    Start 3: pipeline
+3/7 Test #3: pipeline .........................   Passed    0.30 sec
+    Start 4: cli_compatibility
+4/7 Test #4: cli_compatibility ................   Passed    0.04 sec
+    Start 5: safety
+5/7 Test #5: safety ...........................   Passed    0.03 sec
+    Start 6: edge_cases
+6/7 Test #6: edge_cases .......................   Passed    0.09 sec
+    Start 7: unit
+7/7 Test #7: unit .............................   Passed    1.69 sec
+
+100% tests passed, 0 tests failed out of 7
+
+Total Test time (real) =   2.54 sec

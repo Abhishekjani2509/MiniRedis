@@ -24,3 +24,12 @@ with Server(sys.argv[1],"--max-output-bytes","1024") as server:
         except (EOFError,ConnectionResetError): pass
     with Client(server.port) as c: assert c.call("PING")== (b"+",b"PONG")
 print("Pipeline ordering and budget rescheduling passed")
+
+with Server(sys.argv[1],"--max-output-bytes","64") as server:
+    with Client(server.port) as c:
+        assert c.call("SET","exact",b"x"*53)==(b"+",b"OK")
+        assert c.call("MGET","exact")==[b"x"*53]  # Exactly 64 encoded bytes.
+        assert c.call("SET","large",b"x"*54)==(b"+",b"OK")
+        assert c.call("MGET","large")[0]==b"-"
+        assert c.call("PING")== (b"+",b"PONG")
+print("MGET exact output boundary and recovery passed")

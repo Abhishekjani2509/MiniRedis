@@ -10,5 +10,5 @@ for actual,expected in zip(log,schedule):
     assert message==expected["message"],(message,expected)
     assert email=="64023525+Abhishekjani2509@users.noreply.github.com",email
     day=datetime.datetime.fromisoformat(author).date()
-    assert datetime.date(2026,5,4)<=day<=datetime.date(2026,7,20)
+    assert datetime.date(2026,5,4)<=day<=datetime.date(2026,7,25)
 print(f"Verified {len(schedule)} commit dates, messages and author identities.")

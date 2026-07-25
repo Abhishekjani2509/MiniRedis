@@ -10,7 +10,7 @@ ParseResult RespParser::parse(std::string_view input) const {
         auto end = input.find("\r\n", pos + 1);
         if (end == std::string_view::npos) return input.size()-pos > 24 ? -1 : 0;
         auto field = input.substr(pos+1, end-pos-1);
-        if (field.empty() || field.size()>20) return -1;
+        if (field.empty() || field.size()>20 || (field.size()>1 && field.front()=='0')) return -1;
         auto [ptr, ec] = std::from_chars(field.data(), field.data()+field.size(), result);
         if (ec != std::errc{} || ptr != field.data()+field.size() || result > max) return -1;
         pos = end + 2;

@@ -61,3 +61,19 @@ Executed checks for this update:
 - Markdown code fences were balanced; `git diff --check` passed.
 - History verifier Python syntax and the unchanged 146-commit history matched the schedule before the additional commit.
 - Both local planning files remained ignored. Existing measurements were reused; no benchmarks were rerun for this documentation change.
+
+
+## Final engineering audit: correctness
+
+Reviewed all runtime modules, public headers, CMake/presets, Docker/CI, tests, benchmark scripts, and engineering documents against the design. Existing Debug, Release, and ASan/UBSan suites passed before changes.
+
+Confirmed and fixed two defects:
+
+- RESP accepted leading-zero array/bulk lengths that Redis 7.0.15 rejects. Canonical length validation now rejects them, including fragmented arrival.
+- MGET used a conservative 32-byte allowance per header and rejected valid replies under small output caps. Exact RESP encoding sizes now accept a 64-byte reply at a 64-byte cap while rejecting a 65-byte reply; connection recovery is covered.
+
+Both new unit regressions failed on the original implementation before the fixes. All seven existing CTest groups passed after the fixes in Debug, Release, and ASan/UBSan. Added a lifecycle group covering 32,768 ordered pipeline replies alongside another client's PINGs, descriptor-count recovery after 200 clients, connection-limit recovery, and bounded shutdown with a slow reader. It passed in all three configurations. The new lifecycle test's initial 15-second future timeout was too short for the observed sanitizer overhead; the identical workload passed in 26.05 seconds after setting a 45-second future timeout and 60-second CTest timeout. No behavior assertions were removed.
+
+DBSIZE/FLUSHDB remain deliberate synchronous administrative operations. The expiry index retains owned key copies and one record per expiring key; no ownership redesign or multithreading was introduced. New audit commits use the user's requested July 25 metadata date, extending the earlier schedule; existing commits are unchanged. Publishing and GitHub metadata edits remain pending user approval.
+
+Evidence: `docs/test-results/audit/` (baseline, failing regressions, corrected suites, and lifecycle runs).

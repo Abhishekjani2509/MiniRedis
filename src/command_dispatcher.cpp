@@ -56,10 +56,11 @@ Reply CommandDispatcher::execute(std::span<const std::string> args, std::size_t 
     }
     if (cmd == "mget") {
         if(args.size()<2) return arity();
-        std::vector<Reply> values; std::size_t bytes=32;
+        std::vector<Reply> values;
+        std::size_t bytes=std::to_string(args.size()-1).size()+3; // *count\r\n
         for(const auto& key:args.subspan(1)) {
             auto value=db_.get(key);
-            auto size=value ? value->size()+32 : 5;
+            const auto size=value ? value->size()+std::to_string(value->size()).size()+5 : 5;
             if(bytes>reply_limit || size>reply_limit-bytes) return Reply::error("ERR response exceeds output limit");
             bytes+=size; values.push_back(value ? Reply::bulk(std::move(*value)) : Reply::null());
         }

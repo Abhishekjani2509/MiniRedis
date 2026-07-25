@@ -22,3 +22,16 @@ with Server(binary) as s:
         c.socket.sendall(frame(["PING"])+b"*1\r\n$-1\r\n")
         assert reply(c.stream)==(b"+",b"PONG"); assert reply(c.stream)[0]==b"-"; assert c.stream.read()==b""
 print("Edge cases: CLI validation, every TCP split, random fragmentation and trailing partial EOF passed")
+
+with Server(binary) as s:
+    for data in (b"*01\r\n$4\r\nPING\r\n", b"*1\r\n$04\r\nPING\r\n"):
+        for split in range(1,len(data)):
+            with Client(s.port) as c:
+                c.socket.sendall(data[:split])
+                try: c.socket.sendall(data[split:])
+                except (BrokenPipeError, ConnectionResetError): pass
+                try:
+                    assert reply(c.stream)[0]==b"-"
+                    assert c.stream.read()==b""
+                except ConnectionResetError: pass
+print("Noncanonical length rejection at every TCP split passed")

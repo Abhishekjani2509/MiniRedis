@@ -38,8 +38,8 @@ The compatibility suite uses `redis-cli -2 --raw`. Clients requiring COMMAND int
 
 ## Limits and errors
 
-Maximum request argument count is 4,096. Null, nested, negative, overflowed or oversized request lengths are rejected. Malformed protocol closes the connection after a protocol error when space allows. A command semantic error leaves the connection open. Empty strings are valid; a missing value is `$-1\r\n`, while an empty value is `$0\r\n\r\n`.
+Maximum request argument count is 4,096. Length fields use canonical unsigned decimal: leading zeroes, signs, and whitespace are rejected (a single zero is valid for an empty bulk string). Null, nested, negative, overflowed or oversized request lengths are rejected. Malformed protocol closes the connection after a protocol error when space allows. A command semantic error leaves the connection open. Empty strings are valid; a missing value is `$-1\r\n`, while an empty value is `$0\r\n\r\n`.
 
-Responses that cannot fit the remaining output cap disconnect the client. An oversized MGET aggregate may return `ERR response exceeds output limit` before encoding. A very long pipeline can hit the output cap even when each response is small; clients should read replies while submitting large workloads.
+Responses that cannot fit the remaining output cap disconnect the client. MGET computes its exact encoded aggregate size, including array/bulk headers and null values. An oversized MGET aggregate may return `ERR response exceeds output limit` before encoding. A very long pipeline can hit the output cap even when each response is small; clients should read replies while submitting large workloads.
 
 TTL uses monotonic milliseconds and nearest-second rounding. EXPIRE rejects values that overflow its millisecond deadline representation. Replication and persisted expiry across restart are outside scope.

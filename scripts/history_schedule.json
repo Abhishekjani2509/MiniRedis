@@ -586,5 +586,9 @@
   {
     "date": "2026-07-14T14:32:00-07:00",
     "message": "docs: expand README with detailed project guide"
+  },
+  {
+    "date": "2026-07-25T10:00:00-07:00",
+    "message": "fix: enforce RESP lengths and exact MGET output budgets"
   }
 ]

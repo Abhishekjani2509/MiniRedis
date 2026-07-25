@@ -29,3 +29,18 @@ TEST(Commands, KeyLimitRejectsWholeMset) {
     args={"MSET","a","1","a","2"}; EXPECT_EQ(d.execute(args).kind,Reply::Kind::Simple);
     EXPECT_EQ(db.get("a"),"2"); EXPECT_FALSE(db.set("overflow","x"));
 }
+
+TEST(Commands, MgetUsesExactEncodedReplyLimit) {
+    Database db; CommandDispatcher dispatcher(db);
+    db.set("k", std::string(53, 'x'));
+    std::vector<std::string> args{"MGET", "k"};
+    auto response=dispatcher.execute(args, 64);
+    ASSERT_EQ(response.kind, Reply::Kind::Array);
+    ASSERT_TRUE(encodeResp2(response, 64));
+    EXPECT_EQ(encodeResp2(response, 64)->size(), 64);
+    EXPECT_EQ(dispatcher.execute(args, 63).kind, Reply::Kind::Error);
+    args={"MGET", "absent", "absent"};
+    EXPECT_EQ(encodeResp2(dispatcher.execute(args, 14), 14), "*2\r\n$-1\r\n$-1\r\n");
+    db.set("k", ""); args={"MGET", "k"};
+    EXPECT_EQ(encodeResp2(dispatcher.execute(args, 10), 10), "*1\r\n$0\r\n\r\n");
+}

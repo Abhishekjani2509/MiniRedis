@@ -1,0 +1,15 @@
+Preset CMake variables:
+
+  CMAKE_BUILD_TYPE="Debug"
+  MINIREDIS_SANITIZERS="ON"
+
+-- Configuring done (0.1s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspace/build/sanitize
+Test project /workspace/build/sanitize
+    Start 7: lifecycle
+1/1 Test #7: lifecycle ........................   Passed   26.05 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =  26.06 sec

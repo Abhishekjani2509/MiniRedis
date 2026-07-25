@@ -36,3 +36,13 @@ TEST(Resp, DeterministicMalformedCorpus) {
         if(auto* c=std::get_if<Complete>(&result)) { EXPECT_LE(c->bytes_consumed,data.size()); }
     }
 }
+
+TEST(Resp, RejectsNoncanonicalLengthFields) {
+    RespParser parser;
+    for (const std::string frame : {"*01\r\n$4\r\nPING\r\n", "*1\r\n$04\r\nPING\r\n",
+                                   "*+1\r\n$4\r\nPING\r\n", "*1\r\n$-0\r\n\r\n",
+                                   "*1\r\n$00\r\n\r\n", "*1\r\n$+4\r\nPING\r\n"}) {
+        EXPECT_TRUE(std::holds_alternative<ProtocolError>(parser.parse(frame))) << frame;
+    }
+    EXPECT_TRUE(std::holds_alternative<Complete>(parser.parse("*1\r\n$0\r\n\r\n")));
+}

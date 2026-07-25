@@ -1,0 +1,3 @@
+{"packet": "b'*01\\r\\n$4\\r\\nPING\\r\\n'", "redis": "(b'-', b'ERR Protocol error: invalid multibulk length')", "miniredis": "(b'+', b'PONG')"}
+{"packet": "b'*1\\r\\n$04\\r\\nPING\\r\\n'", "redis": "(b'-', b'ERR Protocol error: invalid bulk length')", "miniredis": "(b'+', b'PONG')"}
+MGET within 64-byte cap: (b'-', b'ERR response exceeds output limit')

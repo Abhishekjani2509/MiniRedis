@@ -1,0 +1,54 @@
+Preset CMake variables:
+
+  CMAKE_BUILD_TYPE="Debug"
+
+-- Configuring done (0.1s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspace/build/debug
+Test project /workspace/build/debug
+    Start 7: lifecycle
+1/1 Test #7: lifecycle ........................   Passed    0.63 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.63 sec
+Preset CMake variables:
+
+  CMAKE_BUILD_TYPE="Release"
+
+-- Configuring done (0.1s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspace/build/release
+Test project /workspace/build/release
+    Start 7: lifecycle
+1/1 Test #7: lifecycle ........................   Passed    0.59 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.59 sec
+Preset CMake variables:
+
+  CMAKE_BUILD_TYPE="Debug"
+  MINIREDIS_SANITIZERS="ON"
+
+-- Configuring done (0.1s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspace/build/sanitize
+Test project /workspace/build/sanitize
+    Start 7: lifecycle
+1/1 Test #7: lifecycle ........................***Failed   24.94 sec
+Traceback (most recent call last):
+  File "/workspace/tests/integration/lifecycle.py", line 27, in <module>
+    future.result(timeout=15)
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 458, in result
+    raise TimeoutError()
+TimeoutError
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =  24.94 sec
+
+The following tests FAILED:
+	  7 - lifecycle (Failed)
+Errors while running CTest

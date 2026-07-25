@@ -28,7 +28,7 @@ Requests must be nonempty arrays of at most 4,096 non-null bulk strings. Nested 
 
 The initial parser reparses incomplete buffered requests. This is simple and lifetime-safe but can repeat work under heavy fragmentation. A stateful streaming parser is a future optimization requiring the same segmentation tests. Parser allocations and string capacity overhead are additional to logical input/output byte counts.
 
-Bulk replies carry a byte length; errors and simple replies reject embedded CR/LF to avoid response injection. MGET accounts conservatively for reply overhead and rejects an oversized aggregate response before copying every value. Generic encoding independently enforces remaining output capacity.
+Bulk replies carry a byte length; errors and simple replies reject embedded CR/LF to avoid response injection. MGET accounts exactly for encoded reply overhead and rejects an oversized aggregate response before copying every value. Generic encoding independently enforces remaining output capacity.
 
 ## Event scheduling
 
