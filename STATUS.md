@@ -16,7 +16,7 @@ Implementation and local release validation are complete for all 11 milestones.
 | M10 | Allocation/TCP latency improvements and completed matched benchmarks |
 | M11 | Architecture, protocol, limitations, walkthrough, quick start and validation report |
 
-## Local validation
+## Original delivery validation
 
 - Debug: all 7 CTest groups passed.
 - Release: all 7 CTest groups passed.
@@ -26,7 +26,7 @@ Implementation and local release validation are complete for all 11 milestones.
 - Final Docker image built from a clean image-stage source tree and passed all 7 Release CTest groups.
 - Runtime image answered redis-cli PING with PONG and ran as UID 65534.
 - All 1,440 final benchmark repetitions completed, with no protocol-error or output-limit disconnect counters in the 48 MiniRedis server logs.
-- Final benchmark source digest matches the implementation source. Raw data, environment details and comparison CSV are retained.
+- Original full-matrix benchmark source digest matches the pre-audit implementation source. Raw data, environment details and comparison CSV are retained.
 - Python syntax, relative documentation links and whitespace checks passed.
 
 Test transcripts: `docs/test-results/`. Detailed acceptance report: `docs/validation.md`.
@@ -35,7 +35,7 @@ Performance measurements and limitations: `docs/performance.md`.
 ## Delivery checks
 
 Target: https://github.com/Abhishekjani2509/MiniRedis (`main`, existing public visibility).
-The reorganized release history contains 146 commits plus one README documentation update (147 total); `python3 scripts/verify_history.py` verifies messages, dates and attribution.
+The original release history contains 146 commits plus one README update; three subsequent audit commits remain local and preserve that history. `python3 scripts/verify_history.py` verifies messages, dates and attribution.
 The README CI badge and repository Actions page report hosted CI independently of local checks.
 Local `instructions.md` and the design PDF are ignored, excluded from Docker context and removed from every published commit tree.
 
@@ -88,3 +88,10 @@ Isolated probes (14 repetitions per variant, reversed order in a second batch): 
 The benchmark harness now refuses to overwrite existing evidence, records executable hashes independently from working-tree source, avoids guessing custom-binary compiler flags, and rejects keyspaces above supported capacity. A CTest regression checks preservation and bounds. Verified all 480 raw records and all 16 MiniRedis server shutdown logs; no protocol-error or output-limit disconnect counters were reported. Both baseline passes used the same saved executable, both optimized passes used the same tested Release executable, and the optimized source digest matches the working tree.
 
 Validation after these changes: all nine CTest groups passed in Debug, Release and ASan/UBSan; 20 unit cases and 44 exact Redis comparisons passed. Leak detection and halt-on-UB were enabled. A clean Docker runtime build passed all nine Release groups; a separate `BUILD_TESTING=OFF` build succeeded. Runtime smoke verified loopback port publishing, binary SET/GET, EXPIRE and UID 65534, then removed the temporary container. No compiler warnings were found in retained build logs. Python syntax and whitespace checks passed. Hosted CI has not run for these local commits.
+
+
+## Final audit delivery record
+
+Consolidated the README, validation report and interview walkthrough around the tested implementation. `docs/engineering_audit.md` lists confirmed issues, files changed, test/build results, complete before/after comparisons with variability, remaining limitations, and proposed GitHub description/topics. Clarified that the original full benchmark matrix describes the pre-audit release and that current scheduling limits apply per handler invocation.
+
+Documentation verification checked 16 Markdown files, 40 relative links/anchors, and balanced code fences. Final whitespace checks passed. The final source was already verified by nine CTest groups in each of Debug, Release and sanitizer builds, a clean runtime image, a tests-disabled build, and runtime smoke; subsequent edits only consolidate documentation/history metadata. Three local audit commits are scheduled for July 25, 2026. Nothing was pushed, no release was published, and remote description/topics/visibility remain unchanged. Hosted CI for the audit is pending an approved push.

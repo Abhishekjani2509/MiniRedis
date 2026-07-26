@@ -6,17 +6,19 @@ All 15 required string/key/TTL commands, binary-safe RESP2 framing/encoding, non
 
 ## Executed checks
 
-The recorded Linux ARM64 environment uses GCC 13.3.0, GoogleTest 1.14.0 and Redis 7.0.15. Debug, Release and ASan/UBSan runs pass all seven CTest groups:
+The recorded Linux ARM64 environment uses GCC 13.3.0, GoogleTest 1.14.0 and Redis 7.0.15. Debug, Release and ASan/UBSan runs pass all nine CTest groups:
 
 | CTest group | Coverage |
 |---|---|
-| unit | 16 GoogleTest cases across build, storage, socket/buffer, RESP, command and expiry suites |
+| unit | 20 GoogleTest cases across build, storage, socket/buffer, RESP, command and expiry suites |
 | differential | 44 exact-response comparisons with an isolated Redis process, including integer and EXPIRE conversion overflow |
 | networking | 100 simultaneously connected clients, binary fragmentation, large responses, partial connections and half-close |
 | pipeline | 513 ordered replies, rescheduling beyond 64 commands, half-close draining, MGET/MSET and output-limit enforcement |
 | cli_compatibility | redis-cli and supported/rejected HELLO, CLIENT, SELECT and COMMAND behavior |
 | safety | Slow reader, capped output, malformed input, reset storm and subsequent responsiveness |
 | edge_cases | Invalid CLI arguments, every two-part TCP frame split, seeded fragmentation and trailing incomplete/error requests |
+| lifecycle | Competing pipelines/PINGs, descriptor cleanup, connection admission recovery and bounded slow-reader shutdown |
+| benchmark_contract | Preserve existing results and reject keyspaces above supported capacity |
 
 Sanitizers run with `ASAN_OPTIONS=detect_leaks=1` and `UBSAN_OPTIONS=halt_on_error=1`. These checks cover the executed scenarios and do not prove absence of every possible bug.
 
@@ -29,17 +31,17 @@ cmake --preset sanitize && cmake --build --preset sanitize
 ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1 ctest --preset sanitize
 ```
 
-Final Debug/Release/sanitizer logs and packaging checks are recorded in STATUS.md. Hosted CI results are available from the repository Actions page; local results are not a substitute for a completed hosted run.
+Final-audit Debug/Release/sanitizer logs and packaging checks are retained under `docs/test-results/audit/` and summarized in STATUS.md. Hosted CI results are available from the repository Actions page; local results are not a substitute for a completed hosted run.
 
 ## Performance evidence
 
-The final benchmark matrix and environment metadata are in `benchmarks/results/final/`. Before/after allocation probes, controlled TCP latency diagnostics and incomplete diagnostic runs are retained in separate directories. See performance.md for measurements and qualifications.
+The original full benchmark matrix and environment metadata are in `benchmarks/results/final/`. The final-audit before/after measurements are in `benchmarks/results/audit/`; see [the engineering audit](engineering_audit.md) for the distinction and results. Before/after allocation probes, controlled TCP latency diagnostics and incomplete diagnostic runs are retained in separate directories. See performance.md for measurements and qualifications.
 
 ## Source and history
 
 Repository: https://github.com/Abhishekjani2509/MiniRedis
 
-The reorganized release history contains 146 commits covering the completed project scope, followed by one documentation update (147 commits total). Run `python3 scripts/verify_history.py` to check exact messages, author/committer dates and the account-specific noreply email. This is a metadata check, separate from the test and benchmark checks above.
+The original release history contains 146 commits plus one README update. The final engineering audit adds three local commits without rewriting that history. Run `python3 scripts/verify_history.py` to check exact messages, author/committer dates and the account-specific noreply email. This is a metadata check, separate from the test and benchmark checks above.
 
 The local implementation briefs are excluded from Git and from all published commit trees. Public engineering documentation is sufficient to build and understand the server.
 

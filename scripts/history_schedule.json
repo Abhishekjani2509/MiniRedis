@@ -594,5 +594,9 @@
   {
     "date": "2026-07-25T14:00:00-07:00",
     "message": "perf: reduce overwrite and fragmented-request allocations"
+  },
+  {
+    "date": "2026-07-25T18:00:00-07:00",
+    "message": "docs: finalize engineering audit and interview guide"
   }
 ]

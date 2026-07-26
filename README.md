@@ -4,6 +4,8 @@
 
 **A standalone C++23 in-memory key-value server with a tested Redis-compatible RESP2 subset.** MiniRedis implements its own storage, TCP networking, protocol parser, command execution, expiration, and pipelining. It runs on Linux and accepts clients such as `redis-cli` on port **6380**.
 
+As a C++23 systems-engineering project, it demonstrates RAII ownership, checked integer arithmetic, nonblocking I/O, protocol validation, deterministic expiration tests, and measurement-driven optimization.
+
 The project explores how a database server works from the socket to the storage engine: handling arbitrary TCP fragments, keeping responses ordered across partial writes, scheduling concurrent clients fairly, and expiring keys without an unbounded background scan. Redis is used only as a behavior reference in tests and as a benchmark comparison. The runtime neither embeds Redis nor forwards requests to it.
 
 The implemented v1 scope covers 15 string/key commands, one logical database, bounded client buffers, automated compatibility and network tests, sanitizer checks, and reproducible performance measurements. Storage is volatile: **all data is lost when the process stops**. There is no authentication or TLS, so use it locally or within a trusted, controlled network.
@@ -168,7 +170,7 @@ A monotonic clock keeps TTL behavior independent of wall-clock adjustments. Test
 
 The server uses level-triggered Linux `epoll`. Readiness means an I/O operation can make progress; it does not imply a whole request or reply fits in one transfer. The loop handles short reads/writes, `EINTR`, `EAGAIN`, resets, and half-closes. Move-only RAII sockets close descriptors through ownership, while connection IDs prevent stale events from addressing a newly reused descriptor.
 
-Each client gets up to 64 commands and 64 KiB of read/write work per turn. A runnable queue reschedules buffered pipelines after their command budget, even when no more bytes are waiting in the kernel. Listener accepts are also bounded to 64 per turn. Write readiness is registered only when output is pending, avoiding an always-writable busy loop. Accepted sockets enable `TCP_NODELAY`.
+Each client gets up to 64 commands per runnable turn and 64 KiB per read/write handler invocation. A writable client can flush before and after execution, for up to 128 KiB in a loop iteration. A runnable queue reschedules buffered pipelines after their command budget, even when no more bytes are waiting in the kernel. Listener accepts are also bounded to 64 per turn. Write readiness is registered only when output is pending, avoiding an always-writable busy loop. Accepted sockets enable `TCP_NODELAY`.
 
 | Situation | Server behavior |
 |---|---|
@@ -206,17 +208,19 @@ These are logical byte and cardinality limits, **not a global memory quota or ex
 
 ## Testing and verification
 
-The recorded Linux runs passed all seven CTest groups in Debug, Release, and ASan/UBSan configurations, using GCC 13.3.0, GoogleTest 1.14.0, and Redis 7.0.15 as the behavior reference.
+The final audit Linux runs passed all nine CTest groups in Debug, Release, and ASan/UBSan configurations, using GCC 13.3.0, GoogleTest 1.14.0, and Redis 7.0.15 as the behavior reference.
 
 | CTest group | What it verifies |
 |---|---|
-| `unit` | 16 GoogleTest cases covering storage, buffers/sockets, RESP, commands, and deterministic TTL behavior. |
+| `unit` | 20 GoogleTest cases covering storage, buffers/sockets, RESP, commands, and deterministic TTL behavior. |
 | `differential` | 44 exact-response comparisons with Redis, including integer and expiration-conversion overflow. |
 | `networking` | 100 simultaneous clients, fragmented binary frames, large transfers, partial connections, and half-close. |
 | `pipeline` | 513 ordered replies, rescheduling beyond the 64-command budget, MGET/MSET, and output-limit handling. |
 | `cli_compatibility` | `redis-cli` operation and supported/rejected HELLO, CLIENT, SELECT, and COMMAND behavior. |
 | `safety` | Slow readers, malformed input, capped output, reset storms, and subsequent server responsiveness. |
 | `edge_cases` | Invalid CLI options, every two-part split of exercised frames, seeded fragmentation, and trailing incomplete/error requests. |
+| `lifecycle` | Competing pipeline/PING clients, descriptor cleanup, client-limit recovery, and bounded shutdown with a slow reader. |
+| `benchmark_contract` | Existing measurement files remain intact and unsupported benchmark key counts are rejected. |
 
 Run any preset in the Linux development container. For sanitizer checks:
 
@@ -231,7 +235,7 @@ docker run --rm -v "$PWD:/workspace" \
 
 ## Performance and reproduction
 
-The final benchmark matrix contains **1,440 measured repetitions**: 48 combinations of client count, value size, and pipeline depth, multiplied by three workloads, two servers, and five repetitions. Each repetition requests 100,000 operations after a 2,000-operation warmup.
+The original release benchmark matrix (before the final audit optimizations) contains **1,440 measured repetitions**: 48 combinations of client count, value size, and pipeline depth, multiplied by three workloads, two servers, and five repetitions. Each repetition requests 100,000 operations after a 2,000-operation warmup.
 
 | Dimension | Values |
 |---|---|
@@ -244,7 +248,7 @@ The final benchmark matrix contains **1,440 measured repetitions**: 48 combinati
 
 The recorded environment was Linux ARM64 in Docker on an Apple M4 host with 16 GiB RAM, 10 Docker VM CPUs, and approximately 7.7 GiB VM memory. MiniRedis used GCC 13.3.0 with Release `-O3 -DNDEBUG`. The shared host had no CPU pinning.
 
-Representative throughput medians from five repetitions:
+Original release throughput medians from five repetitions:
 
 | Workload | Clients | Value bytes | Pipeline | MiniRedis req/s | Redis req/s | Ratio |
 |---|---:|---:|---:|---:|---:|---:|
@@ -258,7 +262,9 @@ Across all 144 matched workload configurations, the median-throughput ratio rang
 
 The [performance report](docs/performance.md) includes latency percentiles, underperforming cases, method details, and limitations. [Raw final results](benchmarks/results/final) retain benchmark stdout/stderr, commands, environment metadata, server logs, CPU observations, sampled RSS, and comparison CSVs. Earlier interrupted diagnostics are documented separately and are not counted as successful final measurements.
 
-Two changes have specific supporting evidence: transparent lookup reduced counted allocations for 10,000 long-key GETs from 20,000 to 10,000, and `TCP_NODELAY` resolved the exercised single-client pipeline latency problem. The allocation result alone does not demonstrate a general throughput improvement.
+The [final engineering audit](docs/engineering_audit.md) records additional correctness regressions, allocation/timing probes, and a fresh before/after comparison over four representative configurations. The original full matrix above is retained as historical evidence; it is not a rerun of all configurations on the optimized code.
+
+Two earlier changes have specific supporting evidence: transparent lookup reduced counted allocations for 10,000 long-key GETs from 20,000 to 10,000, and `TCP_NODELAY` resolved the exercised single-client pipeline latency problem. The allocation result alone does not demonstrate a general throughput improvement.
 
 To reproduce the full matrix in the development container:
 
@@ -269,7 +275,7 @@ docker run --rm -v "$PWD:/workspace" miniredis-dev sh -c \
    python3 benchmarks/compare_results.py benchmarks/results/reproduction'
 ```
 
-This runs the full workload rather than a quick smoke test. Use a fresh output directory for each comparison and retain its environment metadata. Pipeline latency samples are correlated; reported summaries contain medians of per-run percentiles, not pooled percentiles. RSS sampling can miss short peaks, and shared-host scheduling introduces variability.
+This runs the full workload rather than a quick smoke test. The harness refuses to overwrite a nonempty output directory. Use a fresh output directory for each comparison and retain its environment metadata. Pipeline latency samples are correlated; reported summaries contain medians of per-run percentiles, not pooled percentiles. RSS sampling can miss short peaks, and shared-host scheduling introduces variability.
 
 ## Repository layout
 

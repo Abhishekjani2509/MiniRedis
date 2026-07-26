@@ -96,3 +96,20 @@ Suggested GitHub description (prepared only):
 Suggested topics (prepared only): `cpp23`, `redis`, `key-value-store`, `in-memory-database`, `epoll`, `resp`, `systems-programming`, `network-programming`.
 
 No GitHub metadata changes, pushes, releases, or history rewrites were performed. New commits use the user's requested July 25, 2026 metadata date; benchmark/test evidence is independent of commit dates.
+
+
+## Changed files and local commits
+
+- Runtime: `src/command_dispatcher.cpp`, `src/database.cpp`, `src/resp_parser.cpp`. No public headers or event-loop implementation changed.
+- Test/build coverage: `CMakeLists.txt`; `tests/command_test.cpp`, `tests/expiration_test.cpp`, `tests/resp_parser_test.cpp`; `tests/integration/edge_cases.py`, `pipeline.py`, new `lifecycle.py` and `benchmark_contract.py`.
+- Measurement tooling/evidence: `benchmarks/run_benchmark.py`, new `core_probe.cpp` and `run_core_probe.py`, and `benchmarks/results/audit/`. Existing benchmark datasets remain unchanged.
+- Documentation: `README.md`, `STATUS.md`, and architecture, protocol, low-level design, design decisions, limitations, performance, validation, interview walkthrough, this report, and retained audit test logs under `docs/`.
+- History checks: `scripts/history_schedule.json` and `scripts/verify_history.py` include the authorized July 25 additions. The private briefs remain ignored.
+
+Local audit commits, all dated July 25, 2026:
+
+1. `8b80b59` — `fix: enforce RESP lengths and exact MGET output budgets`.
+2. `0e3ee2f` — `perf: reduce overwrite and fragmented-request allocations`.
+3. `docs: finalize engineering audit and interview guide` — documentation consolidation and final delivery record (this commit).
+
+GitHub description/topics above are proposals only. Approval is required before publishing these commits or updating remote metadata.

@@ -40,3 +40,14 @@ TTL combines lookup-time expiration with bounded maintenance in an ordered index
 18. **How are slow clients bounded?** Logical input/output caps limit buffered bytes. A response that cannot fit causes disconnection. Total database memory still needs external controls.
 19. **What optimization was measured?** Transparent string_view hash lookup reduces 10,000 long-key GETs from 20,000 counted allocations to 10,000. Network timing gains are not inferred from that count; see performance.md.
 20. **How would you add persistence or replication?** Define durability, ordering, restart expiry semantics and backpressure first. AOF must avoid blocking the command loop and needs recovery tests; none of those features exists in v1.
+
+
+## Final-audit discussion exercise
+
+Use `engineering_audit.md` and its raw evidence to explain two concrete bugs: noncanonical RESP lengths accepted as valid, and MGET rejecting replies that fit the configured output cap. Show the failing-before regression logs, then the boundary tests that now pass.
+
+Explain the measured SET overwrite and parser changes without claiming all workloads became faster. The expiry index still owns duplicate key bytes; removing those copies would introduce lifetime constraints and was not justified by the measurements. The parser still rescans headers under fragmentation, but defers allocating/copying arguments until a whole frame is valid.
+
+For a systems/database interview, be ready to trace `SET` from bytes to storage, identify ownership and iterator invariants, distinguish pipelining from parallel execution, and explain why DBSIZE/FLUSHDB can affect tail latency. Contrast this volatile string server with the durability, query execution, indexing, and distributed coordination that a larger database would need; those features are not implemented here.
+
+Demonstrate the project and describe your own contribution and any assistance accurately. Git commit dates are metadata, not execution evidence; use reproducible commands and retained results to substantiate technical claims.
